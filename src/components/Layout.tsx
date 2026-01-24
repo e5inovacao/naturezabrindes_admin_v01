@@ -36,7 +36,8 @@ const navigation = [
     name: 'Fatores', 
     href: '/fatores', 
     icon: CalculatorIcon
-  }
+  },
+  // Personalizações removidas
 ]
 
 export default function Layout() {

@@ -114,10 +114,10 @@ const isRetryableError = (error: any): boolean => {
 };
 
 // Função genérica para executar operações com retry
-const executeWithRetry = async <T>(
+const executeWithRetry = async function<T>(
   operation: () => Promise<T>,
   context = 'operação'
-): Promise<T> => {
+): Promise<T> {
   let lastError: any;
   
   for (let attempt = 1; attempt <= RETRY_CONFIG.maxRetries; attempt++) {

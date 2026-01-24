@@ -6,8 +6,8 @@ const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 // Configurações do cliente Supabase com tratamento de erros melhorado
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    autoRefreshToken: false, // COMPLETAMENTE desabilitado
-    persistSession: true,
+    autoRefreshToken: false,
+    persistSession: false,
     detectSessionInUrl: false,
     flowType: 'pkce',
     storage: {
@@ -66,6 +66,12 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
         
         // Silenciar erros relacionados ao refresh token
         if (url.includes('/auth/v1/token') || error.message?.includes('refresh')) {
+          if (String(error?.message || '').includes('refresh_disabled')) {
+            return new Response(JSON.stringify({ error: 'refresh_disabled' }), {
+              status: 400,
+              headers: { 'Content-Type': 'application/json' }
+            });
+          }
           console.warn('Erro de refresh token silenciado:', error.message);
           return new Response(JSON.stringify({ error: 'network_error' }), {
             status: 400,

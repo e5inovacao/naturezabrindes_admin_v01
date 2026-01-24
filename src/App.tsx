@@ -29,6 +29,8 @@ import NovoEditor2 from './pages/NovoEditor2';
 import GestaoColaboradores from './pages/GestaoColaboradores';
 import Configuracoes from './pages/Configuracoes';
 import TabelaFator from './pages/TabelaFator';
+import TabelaFatorCopia from './pages/TabelaFatorCopia';
+// Personalização removida
 
 function App() {
   return (
@@ -182,6 +184,15 @@ function App() {
               <TabelaFator />
             </ProtectedRoute>
           } />
+
+          {/* Rota de Cópia de Fator - Apenas Admin */}
+          <Route path="fatores-copia" element={
+            <ProtectedRoute requiredRole="admin">
+              <TabelaFatorCopia />
+            </ProtectedRoute>
+          } />
+
+          {/* Personalizações removidas */}
           
           {/* Rota de teste para variações de produto */}
           <Route path="teste-produto-variacoes" element={<TesteProdutoVariacoes />} />

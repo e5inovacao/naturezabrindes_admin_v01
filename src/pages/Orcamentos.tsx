@@ -309,7 +309,6 @@ export default function Orcamentos() {
             personalizacao: produto.personalizacao,
             info: produto.info,
             custo: produto.custo,
-            preco_unitario: produto.preco_unitario,
             valor_unitario: produto.valor_unitario,
             observacoes: produto.observacoes,
             fator: produto.fator,
@@ -320,7 +319,15 @@ export default function Orcamentos() {
             cor_selecionada: produto.cor_selecionada,
             descricao_rica: produto.descricao_rica,
             observacoes_ricas: produto.observacoes_ricas,
-            imagem_variacao: produto.imagem_variacao
+            imagem_variacao: produto.imagem_variacao,
+
+            // Novos campos de formação de preço (garantindo cópia fiel)
+            // AVISO: Estes campos estão sendo salvos dentro da coluna 'info' como JSON
+            // Portanto, copiar 'info' (que já é feito acima) é suficiente.
+            // Removemos as referências diretas às colunas inexistentes para evitar erro.
+            tabelafator1: produto.tabelafator1,
+            tabelafator2: produto.tabelafator2,
+            tabelafator3: produto.tabelafator3
           };
         });
 
@@ -458,7 +465,9 @@ export default function Orcamentos() {
                   <tr key={solicitacao.solicitacao_id} className="hover:bg-gray-50 transition-colors duration-150">
                     <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" style={{ width: '140px', minWidth: '140px' }}>
                       <div className="flex items-center">
-                        <span className="text-blue-600 font-semibold">#{solicitacao.solicitacao_id}</span>
+                        <span className="text-blue-600 font-semibold">
+                          #{solicitacao.solicitacao_id}
+                        </span>
                       </div>
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900" style={{ width: '200px', minWidth: '200px' }}>
@@ -531,8 +540,7 @@ export default function Orcamentos() {
                         )}
 
                         
-                        {/* Botão Editar - oculto quando botão Imprimir estiver visível */}
-                        {!(solicitacao.status === 'orçamento' || solicitacao.status === 'Orçamento Gerado') && (
+                        {/* Botão Editar - sempre visível */}
                           <button
                             onClick={() => handleEdit(solicitacao)}
                             className="text-indigo-600 hover:text-indigo-800 transition-colors duration-150 p-1 rounded-md hover:bg-indigo-50"
@@ -540,7 +548,6 @@ export default function Orcamentos() {
                           >
                             <PencilIcon className="h-4 w-4" />
                           </button>
-                        )}
                         
                         {/* Botão Duplicar - sempre visível */}
                         <button

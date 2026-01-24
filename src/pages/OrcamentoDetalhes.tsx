@@ -69,6 +69,12 @@ interface ProdutoOrcamento {
   quantidade_linha?: number;
   preco_linha?: number;
   valor_linha?: number;
+  // Campo para fator multiplicativo
+  fator?: string | number;
+  // Campos para tabelas de fator
+  tabelaFator1?: string;
+  tabelaFator2?: string;
+  tabelaFator3?: string;
 }
 
 
@@ -89,6 +95,8 @@ const OrcamentoDetalhes: React.FC = () => {
   const [consultorSelecionado, setConsultorSelecionado] = useState<string>('');
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [emailLoading, setEmailLoading] = useState(false);
+  const [tabelasFator, setTabelasFator] = useState<{ [key: string]: { quantidade_inicial: number; quantidade_final: number; fator: number }[] }>({});
+  const [personalizacaoFatores, setPersonalizacaoFatores] = useState<{ [key: string]: { quantidade_inicial: number; quantidade_final: number; fator: number }[] }>({});
   
 
 
@@ -202,7 +210,13 @@ const OrcamentoDetalhes: React.FC = () => {
           preco3: item.preco3,
           valor_qtd01: item.valor_qtd01,
           valor_qtd02: item.valor_qtd02,
-          valor_qtd03: item.valor_qtd03
+          valor_qtd03: item.valor_qtd03,
+          // Campo para fator multiplicativo
+          fator: item.fator,
+          // Campos para tabelas de fator
+          tabelaFator1: item.tabelaFator1,
+          tabelaFator2: item.tabelaFator2,
+          tabelaFator3: item.tabelaFator3
         });
       });
       
@@ -211,6 +225,33 @@ const OrcamentoDetalhes: React.FC = () => {
       console.error('Erro ao buscar produtos:', err);
       throw err;
     }
+  };
+
+  const carregarFatoresPersonalizacao = async (nomes: string[]) => {
+    try {
+      const unicos = Array.from(new Set(nomes.filter(Boolean)));
+      const mapa: { [key: string]: any[] } = {};
+      for (const nome of unicos) {
+        const { data, error } = await supabase
+          .from('tabelas_personalizacao')
+          .select('quantidade_inicial, quantidade_final, fator')
+          .eq('status', 'ativo')
+          .eq('nome_tabela', nome)
+          .order('quantidade_inicial');
+        if (!error && data) mapa[nome] = data;
+      }
+      setPersonalizacaoFatores(mapa);
+    } catch (e) {
+      // silencioso
+    }
+  };
+
+  const obterFatorPersonalizacao = (nomeTabela?: string, quantidade?: number): number => {
+    if (!nomeTabela || !quantidade) return 1;
+    const linhas = personalizacaoFatores[nomeTabela];
+    if (!linhas) return 1;
+    const faixa = linhas.find(l => quantidade >= l.quantidade_inicial && quantidade <= l.quantidade_final);
+    return faixa ? faixa.fator : 1;
   };
 
   // Função para buscar consultores disponíveis
@@ -233,6 +274,54 @@ const OrcamentoDetalhes: React.FC = () => {
     }
   };
 
+  // Função para carregar tabelas de fator
+  const fetchTabelasFator = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('tabelas_fator')
+        .select('nome_tabela, quantidade_inicial, quantidade_final, fator')
+        .eq('status', 'ativo')
+        .order('nome_tabela');
+
+      if (error) {
+        console.error('Erro ao carregar tabelas de fator:', error);
+        return;
+      }
+
+      // Organizar por nome da tabela
+      const tabelasMap: { [key: string]: { quantidade_inicial: number; quantidade_final: number; fator: number }[] } = {};
+      
+      data?.forEach((item: any) => {
+        if (!tabelasMap[item.nome_tabela]) {
+          tabelasMap[item.nome_tabela] = [];
+        }
+        tabelasMap[item.nome_tabela].push({
+          quantidade_inicial: item.quantidade_inicial,
+          quantidade_final: item.quantidade_final,
+          fator: item.fator
+        });
+      });
+
+      setTabelasFator(tabelasMap);
+      console.log('Tabelas de fator carregadas:', tabelasMap);
+    } catch (error) {
+      console.error('Erro ao carregar tabelas de fator:', error);
+    }
+  };
+
+  // Função para obter o fator baseado na quantidade e tabela selecionada
+  const obterFatorPorQuantidade = (nomeTabela: string, quantidade: number): number => {
+    if (!nomeTabela || !tabelasFator[nomeTabela]) {
+      return 1; // Valor padrão
+    }
+
+    const fatores = tabelasFator[nomeTabela];
+    const fatorEncontrado = fatores.find(f => 
+      quantidade >= f.quantidade_inicial && quantidade <= f.quantidade_final
+    );
+
+    return fatorEncontrado ? fatorEncontrado.fator : 1;
+  };
 
 
   // Carregar dados do usuário e role
@@ -282,6 +371,11 @@ const OrcamentoDetalhes: React.FC = () => {
     };
 
     loadConsultores();
+  }, []);
+
+  // Carregar tabelas de fator
+  useEffect(() => {
+    fetchTabelasFator();
   }, []);
 
   // Função para salvar consultor no orçamento
@@ -341,8 +435,9 @@ const OrcamentoDetalhes: React.FC = () => {
         // Buscar produtos do orçamento
         // Carregando produtos do orçamento
         const produtosData = await fetchProdutosOrcamento(id);
-        // Produtos carregados com sucesso
         setProdutos(produtosData);
+        const nomesPersonalizacao = produtosData.map(p => p.personalizacao as string);
+        await carregarFatoresPersonalizacao(nomesPersonalizacao);
 
 
 
@@ -699,6 +794,29 @@ const OrcamentoDetalhes: React.FC = () => {
   // Usar produtos consolidados para exibição
   const produtosParaExibir = produtosConsolidados;
 
+  const calcularTotalGeral = () => {
+    return produtosParaExibir.reduce((acc, produto) => {
+      const qtds = [produto.products_quantidade_01 || 0, produto.products_quantidade_02 || 0, produto.products_quantidade_03 || 0];
+      const valores = [produto.valor_qtd01 || 0, produto.valor_qtd02 || 0, produto.valor_qtd03 || 0];
+      const obterBase = (nome?: string, q?: number) => {
+        if (!nome || !q) return 1;
+        const linhas = tabelasFator[nome];
+        if (!linhas) return 1;
+        const faixa = linhas.find(l => (q || 0) >= l.quantidade_inicial && (q || 0) <= l.quantidade_final);
+        return faixa ? faixa.fator : 1;
+      };
+      const fProduto = parseFloat(produto.fator as string);
+      const base1 = !isNaN(fProduto) && fProduto > 0 ? fProduto : obterBase(produto.tabelaFator1, qtds[0]);
+      const base2 = !isNaN(fProduto) && fProduto > 0 ? fProduto : obterBase(produto.tabelaFator2, qtds[1]);
+      const base3 = !isNaN(fProduto) && fProduto > 0 ? fProduto : obterBase(produto.tabelaFator3, qtds[2]);
+      const p1 = qtds[0] * valores[0] * (base1 * (obterFatorPersonalizacao(produto.personalizacao, qtds[0]) || 1));
+      const p2 = qtds[1] * valores[1] * (base2 * (obterFatorPersonalizacao(produto.personalizacao, qtds[1]) || 1));
+      const p3 = qtds[2] * valores[2] * (base3 * (obterFatorPersonalizacao(produto.personalizacao, qtds[2]) || 1));
+      const geral = (!qtds[0] && !qtds[1] && !qtds[2]) ? (produto.quantidade || 0) * (produto.valor_unitario || 0) * ((base1 || 1) * (obterFatorPersonalizacao(produto.personalizacao, produto.quantidade) || 1)) : 0;
+      return acc + p1 + p2 + p3 + geral;
+    }, 0);
+  };
+
   // Estados de loading e error
   if (loading) {
     return (
@@ -775,9 +893,13 @@ const OrcamentoDetalhes: React.FC = () => {
       }
 
       // Enviar email via Brevo
+      // Garantir assunto padrão
+      const assuntoPadrao = `Natureza Brindes - Orçamento [${orcamento.solicitacao_id}]`;
+      const assuntoFinal = emailData.subject && /Natureza Brindes - Orçamento \[.+\]/.test(emailData.subject) ? emailData.subject : assuntoPadrao;
+
       await sendEmailWithBrevo({
         to: recipients,
-        subject: emailData.subject || `Orçamento ${orcamento.solicitacao_id} - Natureza Brindes`,
+        subject: assuntoFinal,
         htmlContent: emailResult.htmlContent,
         inlineImages: emailResult.inlineImages,
         sender: {
@@ -914,12 +1036,7 @@ const OrcamentoDetalhes: React.FC = () => {
           </div>
           
           <div className="text-sm text-gray-500">
-            <p className="text-blue-500">Orçamento: {(() => {
-              const numeroCompleto = orcamento.numero_solicitacao || orcamento.solicitacao_id;
-              // Extrair apenas os últimos 4 dígitos (ex: SOL-20251013-000177 -> 0177)
-              const match = numeroCompleto.match(/(\d{4})$/);
-              return match ? match[1] : numeroCompleto;
-            })()}</p>
+            <p className="text-blue-500">Orçamento: #{orcamento.solicitacao_id}</p>
             <p className="text-blue-400">Data: {formatDate(orcamento.created_at)}</p>
           </div>
         </div>
@@ -949,53 +1066,26 @@ const OrcamentoDetalhes: React.FC = () => {
                 <p>CNPJ: 57225892000146</p>
                 
                 {/* Seção do Representante/Consultor */}
-                <div className="mt-4 print-hide-representante">
+                <div className="mt-4">
                   <p className="font-medium text-gray-700 mb-2">Representante:</p>
-                  {userRole === 'admin' ? (
-                    <div className="no-print">
-                      <select
-                        value={consultorSelecionado}
-                        onChange={(e) => {
-                          const novoConsultor = e.target.value;
-                          setConsultorSelecionado(novoConsultor);
-                          if (novoConsultor) {
-                            handleSalvarConsultor(novoConsultor);
-                          }
-                        }}
-                        className="w-full p-2 border border-gray-300 rounded-md text-sm"
-                      >
-                        <option value="">Selecione um consultor</option>
-                        {consultores.map((consultor) => (
-                          <option key={consultor.id} value={consultor.id}>
-                            {consultor.nome}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  ) : null}
                   
-                  {/* Exibir dados do consultor selecionado */}
-                  {consultorSelecionado && (() => {
-                    const consultor = consultores.find(c => c.id === consultorSelecionado);
-                    return consultor ? (
-                      <div className="mt-2">
-                        <p>Contato: {consultor.nome}</p>
-                        <p>Email: {consultor.email}</p>
-                      </div>
-                    ) : (
-                      <div className="mt-2">
-                        <p>Contato: Administrador</p>
-                        <p>Email: admin@naturezabrindes.com.br</p>
-                      </div>
-                    );
-                  })()}
-                  
-                  {/* Caso nenhum consultor esteja selecionado */}
-                  {!consultorSelecionado && (
-                    <div className="mt-2">
-                      <p>Contato: Administrador</p>
-                      <p>Email: admin@naturezabrindes.com.br</p>
-                    </div>
+                  {/* Exibir dados do consultor selecionado (estático para todos) */}
+                  {consultorSelecionado ? (
+                    (() => {
+                      const consultor = consultores.find(c => String(c.id) === String(consultorSelecionado));
+                      if (consultor) {
+                        return (
+                          <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
+                            <p className="font-medium">{consultor.nome}</p>
+                            <p>{consultor.email}</p>
+                            {consultor.telefone && <p>{consultor.telefone}</p>}
+                          </div>
+                        );
+                      }
+                      return <p className="text-gray-500 italic">Consultor não encontrado</p>;
+                    })()
+                  ) : (
+                    <p className="text-gray-500 italic">Nenhum consultor atribuído</p>
                   )}
                 </div>
                 
@@ -1057,9 +1147,12 @@ const OrcamentoDetalhes: React.FC = () => {
                           <p className="text-sm text-gray-600 mb-2">Cor: {corParaExibir}</p>
                         ) : null;
                       })()}
-                      {produto.personalizacao && (
-                        <p className="text-sm text-gray-600 mb-2">Gravação: {produto.personalizacao}</p>
-                      )}
+                        {produto.personalizacao && (
+                          <>
+                            <p className="text-sm text-gray-600 mb-2">Gravação: {produto.personalizacao}</p>
+                            <div className="text-sm text-gray-600 mb-2">Fator: {produto.tabelaFator1 || produto.tabelaFator2 || produto.tabelaFator3 || '—'}</div>
+                          </>
+                        )}
                       {produto.customizations && (
                         <p className="text-sm text-gray-600">Personalizações: {produto.customizations}</p>
                       )}
@@ -1083,7 +1176,9 @@ const OrcamentoDetalhes: React.FC = () => {
                     <th className="border border-gray-300 px-4 py-2 text-center font-bold">Produto</th>
                     <th className="border border-gray-300 px-4 py-2 text-center font-bold">Total por Quantidade</th>
                     <th className="border border-gray-300 px-4 py-2 text-center font-bold">Valor Unitário</th>
-                    <th className="border border-gray-300 px-4 py-2 text-center font-bold">Valor Total</th>
+                    <th className="border border-gray-300 px-4 py-2 text-center font-bold">
+                      Valor Total
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1108,63 +1203,175 @@ const OrcamentoDetalhes: React.FC = () => {
                             <div className="text-sm p-1 bg-blue-100 rounded">{produto.products_quantidade_03}</div>
                           )}
                           {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
-                            <div className="text-sm">{produto.quantidade ? `Qtd: ${produto.quantidade}` : 'A consultar'}</div>
+                            <div className="text-sm">
+                              {produto.quantidade && produto.quantidade > 0 
+                                ? `Qtd: ${produto.quantidade}` 
+                                : 'A consultar'}
+                            </div>
                           )}
                         </td>
                         
-                        {/* Valores em linhas */}
+                        {/* Preço Unitário (mesmo da edição) */}
                         <td className="border border-gray-300 px-4 py-2 text-center">
-                          {produto.valor_qtd01 > 0 && (
-                            <div className="text-sm mb-1 p-1 bg-gray-100 rounded">{formatCurrency(produto.valor_qtd01)}</div>
-                          )}
-                          {produto.valor_qtd02 > 0 && (
-                            <div className="text-sm mb-1 p-1 bg-gray-100 rounded">{formatCurrency(produto.valor_qtd02)}</div>
-                          )}
-                          {produto.valor_qtd03 > 0 && (
-                            <div className="text-sm p-1 bg-gray-100 rounded">{formatCurrency(produto.valor_qtd03)}</div>
-                          )}
-                          {(!produto.valor_qtd01 && !produto.valor_qtd02 && !produto.valor_qtd03) && (
-                            <div className="text-sm">{produto.valor_unitario > 0 ? formatCurrency(produto.valor_unitario) : 'A consultar'}</div>
-                          )}
+                          {/* Função helper para extrair dados do JSON info */}
+                          {(() => {
+                            // Função robusta para parsear JSON, inclusive com escape duplo
+                            const safeParseInfo = (data: any): any => {
+                              if (!data) return {};
+                              if (typeof data === 'object') return data;
+                              
+                              try {
+                                // Limpar string se necessário
+                                let cleanData = typeof data === 'string' ? data.trim() : String(data);
+                                if (cleanData.startsWith('"') && cleanData.endsWith('"')) {
+                                  cleanData = cleanData.substring(1, cleanData.length - 1).replace(/\\"/g, '"');
+                                }
+                                
+                                const parsed = JSON.parse(cleanData);
+                                // Recursividade para lidar com JSON dentro de string
+                                if (typeof parsed === 'string') {
+                                  return safeParseInfo(parsed);
+                                }
+                                return parsed;
+                              } catch (e) {
+                                console.warn("Falha ao parsear info:", data);
+                                return {};
+                              }
+                            };
+
+                            const infoData = safeParseInfo(produto.info);
+                            const pricing = infoData?.pricing;
+
+                            // Prioridade ABSOLUTA MELHORADA: Pricing no JSON > Cálculo do Total/Qtd > Colunas Diretas > Cálculo Base
+                            const getValorUnit = (idx: number, qtd: number, colVal: number) => {
+                              // 1. Tentar pegar EXATAMENTE do JSON salvo (venda_unit)
+                              if (pricing && pricing.venda_unit && typeof pricing.venda_unit[idx] === 'number' && pricing.venda_unit[idx] > 0) {
+                                return pricing.venda_unit[idx];
+                              }
+                              
+                              // 2. Tentar calcular reverso do valor de venda total (mais preciso se o total estiver salvo)
+                              if (pricing && pricing.valor_venda && typeof pricing.valor_venda[idx] === 'number' && pricing.valor_venda[idx] > 0 && qtd > 0) {
+                                return pricing.valor_venda[idx] / qtd;
+                              }
+
+                              // 3. Fallback: Tentar pegar da coluna de valor total (valor_qtd) e dividir pela quantidade
+                              if (colVal > 0 && qtd > 0) return colVal / qtd;
+                              
+                              // 4. Último recurso: calcular base * fator (se disponível)
+                              // Nota: Adicionado fallback para fator=1 se não estiver definido
+                              if (produto.valor_unitario > 0 && qtd > 0) {
+                                const fatorAplicado = Number(produto.fator) || 1;
+                                console.log('🔍 Debug getValorUnit (Fallback):', { idx, base: produto.valor_unitario, fator: fatorAplicado, qtd });
+                                return produto.valor_unitario * fatorAplicado;
+                              }
+                              
+                              return 0;
+                            };
+
+                            const valUnit1 = getValorUnit(0, produto.products_quantidade_01, produto.valor_qtd01);
+                            const valUnit2 = getValorUnit(1, produto.products_quantidade_02, produto.valor_qtd02);
+                            const valUnit3 = getValorUnit(2, produto.products_quantidade_03, produto.valor_qtd03);
+
+                            return (
+                              <>
+                                {produto.products_quantidade_01 > 0 && (
+                                  <div className="text-sm mb-1 p-1 bg-gray-100 rounded">
+                                    {valUnit1 > 0 ? formatCurrency(valUnit1) : 'A consultar'}
+                                  </div>
+                                )}
+                                {produto.products_quantidade_02 > 0 && (
+                                  <div className="text-sm mb-1 p-1 bg-gray-100 rounded">
+                                    {valUnit2 > 0 ? formatCurrency(valUnit2) : 'A consultar'}
+                                  </div>
+                                )}
+                                {produto.products_quantidade_03 > 0 && (
+                                  <div className="text-sm p-1 bg-gray-100 rounded">
+                                    {valUnit3 > 0 ? formatCurrency(valUnit3) : 'A consultar'}
+                                  </div>
+                                )}
+                                
+                                {/* Caso não tenha quantidades específicas, usar unitário geral */}
+                                {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
+                                  <div className="text-sm">{produto.valor_unitario > 0 ? formatCurrency(produto.valor_unitario) : 'A consultar'}</div>
+                                )}
+                              </>
+                            );
+                          })()}
                         </td>
                         
                         <td className="border border-gray-300 px-4 py-2 text-center">
                           {(() => {
-                            // Mostrar os valores totais individuais para cada combinação quantidade × valor unitário
-                            const totais = [];
-                            
-                            if (produto.products_quantidade_01 > 0 && produto.valor_qtd01 > 0) {
-                              totais.push(
-                                <div key="total1" className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
-                                  {formatCurrency(produto.products_quantidade_01 * produto.valor_qtd01)}
-                                </div>
-                              );
-                            }
-                            if (produto.products_quantidade_02 > 0 && produto.valor_qtd02 > 0) {
-                              totais.push(
-                                <div key="total2" className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
-                                  {formatCurrency(produto.products_quantidade_02 * produto.valor_qtd02)}
-                                </div>
-                              );
-                            }
-                            if (produto.products_quantidade_03 > 0 && produto.valor_qtd03 > 0) {
-                              totais.push(
-                                <div key="total3" className="text-sm p-1 bg-green-100 rounded font-medium">
-                                  {formatCurrency(produto.products_quantidade_03 * produto.valor_qtd03)}
-                                </div>
-                              );
-                            }
-                            
-                            // Se não há quantidades específicas, usar quantidade geral
-                            if (totais.length === 0 && produto.quantidade && produto.valor_unitario > 0) {
-                              totais.push(
-                                <div key="totalGeral" className="text-sm font-medium">
-                                  {formatCurrency(produto.quantidade * produto.valor_unitario)}
-                                </div>
-                              );
-                            }
-                            
-                            return totais.length > 0 ? totais : <div className="text-sm">A consultar</div>;
+                            // Reutilizar lógica de parse (duplicada aqui pois estamos dentro de outro bloco de renderização)
+                            const safeParseInfo = (data: any): any => {
+                              if (!data) return {};
+                              if (typeof data === 'object') return data;
+                              try {
+                                let cleanData = typeof data === 'string' ? data.trim() : String(data);
+                                if (cleanData.startsWith('"') && cleanData.endsWith('"')) {
+                                  cleanData = cleanData.substring(1, cleanData.length - 1).replace(/\\"/g, '"');
+                                }
+                                const parsed = JSON.parse(cleanData);
+                                if (typeof parsed === 'string') return safeParseInfo(parsed);
+                                return parsed;
+                              } catch (e) { return {}; }
+                            };
+
+                            const infoData = safeParseInfo(produto.info);
+                            const pricing = infoData?.pricing;
+
+                            // Prioridade ABSOLUTA MELHORADA: Pricing no JSON > Colunas Diretas > Cálculo Base
+                            const getValorTotal = (idx: number, colVal: number, qtd: number) => {
+                              // 1. Tentar pegar EXATAMENTE do JSON salvo (valor_venda)
+                              if (pricing && pricing.valor_venda && typeof pricing.valor_venda[idx] === 'number' && pricing.valor_venda[idx] > 0) {
+                                return pricing.valor_venda[idx];
+                              }
+                              
+                              // 2. Fallback: Tentar pegar da coluna valor_qtd
+                              if (colVal > 0) return colVal;
+                              
+                              // 3. Último recurso: calcular base * fator * qtd
+                              // Nota: Adicionado fallback para fator=1 se não estiver definido
+                              if (produto.valor_unitario > 0 && qtd > 0) {
+                                const fatorAplicado = Number(produto.fator) || 1;
+                                console.log('🔍 Debug getValorTotal (Fallback):', { idx, base: produto.valor_unitario, fator: fatorAplicado, qtd });
+                                return produto.valor_unitario * fatorAplicado * qtd;
+                              }
+
+                              return 0;
+                            };
+
+                            const total1 = getValorTotal(0, produto.valor_qtd01, produto.products_quantidade_01);
+                            const total2 = getValorTotal(1, produto.valor_qtd02, produto.products_quantidade_02);
+                            const total3 = getValorTotal(2, produto.valor_qtd03, produto.products_quantidade_03);
+
+                            return (
+                              <>
+                                {produto.products_quantidade_01 > 0 && (
+                                  <div className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
+                                    {total1 > 0 ? formatCurrency(total1) : 'A consultar'}
+                                  </div>
+                                )}
+                                {produto.products_quantidade_02 > 0 && (
+                                  <div className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
+                                    {total2 > 0 ? formatCurrency(total2) : 'A consultar'}
+                                  </div>
+                                )}
+                                {produto.products_quantidade_03 > 0 && (
+                                  <div className="text-sm p-1 bg-green-100 rounded font-medium">
+                                    {total3 > 0 ? formatCurrency(total3) : 'A consultar'}
+                                  </div>
+                                )}
+                                
+                                {/* Caso não tenha quantidades específicas, usar total geral */}
+                                {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
+                                  <div className="text-sm">
+                                    {produto.quantidade && produto.valor_unitario > 0 
+                                      ? formatCurrency(produto.quantidade * produto.valor_unitario) 
+                                      : 'A consultar'}
+                                  </div>
+                                )}
+                              </>
+                            );
                           })()}
                         </td>
                       </tr>
@@ -1231,16 +1438,14 @@ const OrcamentoDetalhes: React.FC = () => {
               <div className="text-sm text-gray-600">
                 <p className="mb-2">Atenciosamente,</p>
                 <p className="font-bold text-gray-800">Equipe Natureza Brindes</p>
-                <p>Telefone:</p>
-                <p>E-mail: vendas02@cristalbrindes.com.br</p>
-                <p>CNPJ: 57225892000146</p>
+                <p>Telefone: (27) 99958-6250</p>
+                <p>E-mail: vendas04@naturezabrindes.com.br</p>
               </div>
               
               <div className="text-right text-sm text-gray-600">
-                <p>(27) 3238-9726</p>
-                <p>11A RUA RUA GIRASSOL, 25</p>
-                <p>MIRANTE DA PRAIA - CEP: 29187-000</p>
-                <p>FUNDÃO - ES</p>
+                <p>R. Porto Alegre, 590 - casa 02</p>
+                <p>Alterosas, Serra - ES</p>
+                <p>CEP: 29167-036</p>
               </div>
             </div>
           </div>
