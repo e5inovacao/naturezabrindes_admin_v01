@@ -136,30 +136,20 @@ const Consultores: React.FC = () => {
     setDeleteModal(prev => ({ ...prev, loading: true }));
 
     try {
-      // Usar a função SQL personalizada para deletar consultor e usuário do Auth
-      const { data, error } = await supabase
-        .rpc('delete_consultor_and_auth_user', {
-          consultor_id: deleteModal.consultor.id
-        });
+      // Usar a API para deletar consultor
+      const { deleteConsultor: deleteConsultorAPI } = await import('../lib/consultor-service');
+      await deleteConsultorAPI(deleteModal.consultor.id.toString());
 
-      if (error) {
-        console.error('Erro ao excluir consultor:', error);
-        toast.error('Erro ao excluir consultor: ' + error.message);
-        return;
-      }
-
-      if (!data) {
-        toast.error('Consultor não encontrado ou não foi possível excluir');
-        return;
-      }
-
-      // Remover da lista local
-      setConsultores(prev => prev.filter(consultor => consultor.id !== deleteModal.consultor!.id));
-      toast.success('Consultor excluído com sucesso');
+      toast.success('Consultor excluído com sucesso!');
+      
+      // Atualizar lista de consultores
+      await fetchConsultores();
+      
+      // Fechar modal
       closeDeleteModal();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao excluir consultor:', error);
-      toast.error('Erro ao excluir consultor');
+      toast.error('Erro ao excluir consultor: ' + (error.message || 'Erro desconhecido'));
     } finally {
       setDeleteModal(prev => ({ ...prev, loading: false }));
     }

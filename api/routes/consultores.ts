@@ -235,4 +235,38 @@ router.post('/:id/password-reset', async (req: Request, res: Response): Promise<
   }
 });
 
+// DELETE /api/consultores/:id - Excluir consultor
+router.delete('/:id', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const idParam = req.params.id;
+    const consultorId = Number(idParam);
+    if (!Number.isFinite(consultorId)) {
+      res.status(400).json({ success: false, error: 'ID inválido' });
+      return;
+    }
+
+    // Usar a função RPC para deletar consultor e usuário do Auth
+    const { data, error } = await supabaseAdmin
+      .rpc('delete_consultor_and_auth_user', {
+        consultor_id: consultorId
+      });
+
+    if (error) {
+      console.error('Erro ao excluir consultor:', error);
+      res.status(500).json({ success: false, error: 'Erro ao excluir consultor: ' + error.message });
+      return;
+    }
+
+    if (!data) {
+      res.status(404).json({ success: false, error: 'Consultor não encontrado ou não foi possível excluir' });
+      return;
+    }
+
+    res.status(200).json({ success: true, message: 'Consultor excluído com sucesso' });
+  } catch (error) {
+    console.error('Erro inesperado ao excluir consultor:', error);
+    res.status(500).json({ success: false, error: 'Erro inesperado ao excluir consultor' });
+  }
+});
+
 export default router;

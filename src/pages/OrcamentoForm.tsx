@@ -31,7 +31,7 @@ const safeParse = <T,>(v: any): T | null => {
 // Funções auxiliares para formatação monetária - REFATORADAS
 const formatCurrencyInput = (value: number): string => {
   if (!value || value === 0) return '';
-  
+
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -43,7 +43,7 @@ const formatCurrencyInput = (value: number): string => {
 // Função para formatar subtotais em moeda brasileira
 const formatSubtotalCurrency = (value: number): string => {
   if (!value || value === 0) return '';
-  
+
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -54,16 +54,16 @@ const formatSubtotalCurrency = (value: number): string => {
 
 const parseCurrencyInput = (value: string): number => {
   if (!value || value.trim() === '') return 0;
-  
+
   // Remove tudo exceto números, vírgulas e pontos
   let cleanValue = value.replace(/[^\d,.]/g, '');
-  
+
   // Se tem vírgula, assumir formato brasileiro (1.234,56)
   if (cleanValue.includes(',')) {
     // Remover pontos (separadores de milhares) e trocar vírgula por ponto
     cleanValue = cleanValue.replace(/\./g, '').replace(',', '.');
   }
-  
+
   const numericValue = parseFloat(cleanValue);
   return isNaN(numericValue) ? 0 : numericValue;
 };
@@ -71,7 +71,7 @@ const parseCurrencyInput = (value: string): number => {
 // Função para formatar valor monetário para exibição
 const formatCurrencyDisplay = (value: number): string => {
   if (!value && value !== 0) return '';
-  
+
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -83,7 +83,7 @@ const formatCurrencyDisplay = (value: number): string => {
 // Função para formatar valor para edição (preenchimento da direita para esquerda)
 const formatCurrencyForEditing = (value: number): string => {
   if (!value && value !== 0) return '';
-  
+
   return new Intl.NumberFormat('pt-BR', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -94,13 +94,13 @@ const formatCurrencyForEditing = (value: number): string => {
 const formatCurrencyRightToLeft = (inputValue: string): string => {
   // Remove tudo exceto números
   const numbers = inputValue.replace(/\D/g, '');
-  
+
   if (!numbers) return '';
-  
+
   // Converte para centavos e formata
   const cents = parseInt(numbers);
   const reais = cents / 100;
-  
+
   return new Intl.NumberFormat('pt-BR', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -110,12 +110,12 @@ const formatCurrencyRightToLeft = (inputValue: string): string => {
 // Função para converter valor formatado da direita para esquerda para número
 const parseCurrencyRightToLeft = (formattedValue: string): number => {
   if (!formattedValue) return 0;
-  
+
   // Remove tudo exceto números
   const numbers = formattedValue.replace(/\D/g, '');
-  
+
   if (!numbers) return 0;
-  
+
   // Converte centavos para reais
   const cents = parseInt(numbers);
   return cents / 100;
@@ -125,14 +125,14 @@ const parseCurrencyRightToLeft = (formattedValue: string): number => {
 const formatCurrencyRealTime = (value: string): string => {
   // Remove tudo exceto números, vírgulas e pontos
   let cleanValue = value.replace(/[^\d,.]/g, '');
-  
+
   if (!cleanValue) return '';
-  
+
   // Permitir digitação livre - só formatar quando tiver vírgula ou mais de 2 dígitos
   if (cleanValue.length <= 2 && !cleanValue.includes(',')) {
     return cleanValue;
   }
-  
+
   // Se contém vírgula, assumir formato brasileiro
   if (cleanValue.includes(',')) {
     // Permitir apenas uma vírgula
@@ -142,15 +142,15 @@ const formatCurrencyRealTime = (value: string): string => {
     } else if (parts[1] && parts[1].length > 2) {
       cleanValue = parts[0] + ',' + parts[1].substring(0, 2);
     }
-    
+
     // Retornar o valor com vírgula sem formatação completa ainda
     return 'R$ ' + cleanValue;
   }
-  
+
   // Para números maiores que 2 dígitos, aplicar formatação básica
   const numericValue = parseInt(cleanValue);
   if (isNaN(numericValue)) return cleanValue;
-  
+
   // Formatação simples para valores grandes
   if (numericValue >= 100) {
     return new Intl.NumberFormat('pt-BR', {
@@ -160,23 +160,23 @@ const formatCurrencyRealTime = (value: string): string => {
       maximumFractionDigits: 2
     }).format(numericValue);
   }
-  
+
   return cleanValue;
 };
 
 // Função para converter valor digitado para número
 const parseCurrencyValue = (value: string): number => {
   if (!value) return 0;
-  
+
   // Remove tudo exceto números, vírgulas e pontos
   let cleanValue = value.replace(/[^\d,.]/g, '');
-  
+
   // Se tem vírgula, assumir formato brasileiro (1.234,56)
   if (cleanValue.includes(',')) {
     // Remover pontos (separadores de milhares) e trocar vírgula por ponto
     cleanValue = cleanValue.replace(/\./g, '').replace(',', '.');
   }
-  
+
   const numericValue = parseFloat(cleanValue);
   return isNaN(numericValue) ? 0 : numericValue;
 };
@@ -184,13 +184,13 @@ const parseCurrencyValue = (value: string): number => {
 // Função para extrair valor numérico de string formatada
 const extractNumericValue = (formattedValue: string): number => {
   if (!formattedValue) return 0;
-  
+
   // Remove R$, espaços e converte vírgula para ponto
   const cleanValue = formattedValue
     .replace(/R\$\s?/g, '')
     .replace(/\./g, '')
     .replace(',', '.');
-  
+
   const numericValue = parseFloat(cleanValue);
   return isNaN(numericValue) ? 0 : numericValue;
 };
@@ -198,6 +198,32 @@ const extractNumericValue = (formattedValue: string): number => {
 // Mantendo as funções antigas para compatibilidade com código existente
 const formatInputWhileTyping = formatCurrencyDisplay;
 const parseFormattedCurrency = parseCurrencyValue;
+
+// ============================================
+// FUNÇÕES HELPERS DE CÁLCULO DE PREÇO (MOVIDAS PARA ESCOPO GLOBAL)
+// ============================================
+
+// Função para calcular preço de venda baseado no fator
+// Fórmula solicitada: VALOR DE VENDA = CUSTO / (FATOR - 1)
+const calcularPrecoVenda = (custo: number, fator: number): number => {
+  // Proteção contra divisão por zero ou negativos
+  // Se fator <= 1, o divisor seria 0 ou negativo.
+  // Assumimos que o fator deve ser > 1 (ex: 1.5)
+  if (fator <= 1) {
+    return custo; // Fallback seguro
+  }
+
+  const divisor = fator - 1;
+  const precoVenda = custo / divisor;
+
+  return precoVenda;
+};
+
+// Função simplificada - não converter mais, usar fator direto
+// Mantida para compatibilidade com chamadas existentes
+const converterFatorParaMargem = (fator: number): number => {
+  return fator;
+};
 
 interface Cliente {
   id: string;
@@ -283,7 +309,7 @@ const ProductImage: React.FC<{ product: any }> = ({ product }) => {
   // Extrair dados do produto com fallbacks
   const productData = product?.originalData?.ecologic_products_site || product?.originalData || product;
   const variacoes = parseVariacoes(product.variacoes || productData?.variacoes);
-  
+
   // Debug logs para diagnóstico
   console.log('ProductImage Debug (NovoEditor2 style):', {
     productId: product.id,
@@ -351,11 +377,10 @@ const ColorVariationSelector: React.FC<{
       {variacoes.map((variacao: any, index: number) => (
         <div
           key={`${variacao.cor}-${index}`}
-          className={`flex items-center space-x-2 p-2 rounded border transition-colors ${
-            product.color === variacao.cor
-              ? 'border-blue-300 bg-blue-50 shadow-sm'
-              : 'border-gray-100 hover:bg-gray-50'
-          }`}
+          className={`flex items-center space-x-2 p-2 rounded border transition-colors ${product.color === variacao.cor
+            ? 'border-blue-300 bg-blue-50 shadow-sm'
+            : 'border-gray-100 hover:bg-gray-50'
+            }`}
         >
           <input
             type="radio"
@@ -370,7 +395,7 @@ const ColorVariationSelector: React.FC<{
             disabled={isViewOnly}
             className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
           />
-          
+
           {/* Miniatura da Variação */}
           <div className="flex-shrink-0 h-8 w-8">
             {variacao.imagem ? (
@@ -390,7 +415,7 @@ const ColorVariationSelector: React.FC<{
               </div>
             )}
           </div>
-          
+
           {/* Label da Variação */}
           <label
             htmlFor={`variacao-${product.id}-${index}`}
@@ -408,7 +433,7 @@ const ColorVariationSelector: React.FC<{
               </span>
             )}
           </label>
-          
+
           {/* Indicador de Seleção */}
           {product.color === variacao.cor && (
             <div className="flex-shrink-0">
@@ -458,14 +483,14 @@ export default function OrcamentoForm() {
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
   // Removido activeVersionIndex - não mais necessário com estrutura simplificada
-  
+
   // Estados para busca de produtos
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedProducts, setSelectedProducts] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  
+
   // Estados para busca de clientes
   const [clientSearchTerm, setClientSearchTerm] = useState('');
   const [clientSearchResults, setClientSearchResults] = useState<any[]>([]);
@@ -476,11 +501,11 @@ export default function OrcamentoForm() {
   const [isViewOnly, setIsViewOnly] = useState(false); // Controla se está em modo apenas visualização
   const [isReadOnly, setIsReadOnly] = useState<boolean>(false);
   const [editingPrices, setEditingPrices] = useState<{ [key: string]: string }>({});
-  
+
   // Estados para configurações
   const [configuracoes, setConfiguracoes] = useState<Record<string, string>>({});
   const [configuracoesCarregadas, setConfiguracoesCarregadas] = useState(false);
-  
+
   // Estados para tabelas de fator
   const [tabelasFator, setTabelasFator] = useState<{ nome_tabela: string; status: string }[]>([]);
   const [fatoresCarregados, setFatoresCarregados] = useState<{ [key: string]: { quantidade_inicial: number; quantidade_final: number; fator: number }[] }>({});
@@ -560,7 +585,7 @@ export default function OrcamentoForm() {
         selectedVariationImage: updatedProduct?.selectedVariationImage,
         imageKey: updatedProduct?.imageKey
       });
-      
+
       return updatedProducts;
     });
 
@@ -589,7 +614,7 @@ export default function OrcamentoForm() {
       const configs = await getConfiguracoesOrcamento();
       setConfiguracoes(configs);
       setConfiguracoesCarregadas(true);
-      
+
       // Aplicar configurações padrão se não estiver editando
       if (!isEditing) {
         setOrcamento(prev => ({
@@ -653,7 +678,7 @@ export default function OrcamentoForm() {
     }
 
     const fatores = fatoresCarregados[nomeTabela];
-    const fatorEncontrado = fatores.find(f => 
+    const fatorEncontrado = fatores.find(f =>
       quantidade >= f.quantidade_inicial && quantidade <= f.quantidade_final
     );
 
@@ -667,7 +692,7 @@ export default function OrcamentoForm() {
     }
 
     const faixas = personalizacaoValores[nomeTabela];
-    const faixaEncontrada = faixas.find(f => 
+    const faixaEncontrada = faixas.find(f =>
       quantidade >= f.quantidade_inicial && quantidade <= f.quantidade_final
     );
 
@@ -745,7 +770,7 @@ export default function OrcamentoForm() {
         console.warn('RPC gerar_numero_orcamento não disponível, usando fallback:', error.message);
         throw error;
       }
-      
+
       console.log('Número de orçamento gerado via RPC:', data);
       setOrcamento(prev => ({
         ...prev,
@@ -775,7 +800,7 @@ export default function OrcamentoForm() {
     } catch (error) {
       console.info('RPC não disponível, gerando número baseado no ID da solicitação');
     }
-    
+
     // Fallback: gerar número baseado no ID da solicitação
     const paddedId = String(solicitacaoId).padStart(4, '0');
     return `ORC-${paddedId}`;
@@ -790,7 +815,7 @@ export default function OrcamentoForm() {
       const maxRetries = 3;
       let retryCount = 0;
       let orcamentoData = null;
-      
+
       while (retryCount < maxRetries) {
         try {
           const { data, error: orcamentoError } = await supabase
@@ -801,11 +826,11 @@ export default function OrcamentoForm() {
 
           if (orcamentoError) {
             // Verificar se é erro de rede que pode ser retentado
-            if (orcamentoError.message.includes('Failed to fetch') || 
-                orcamentoError.message.includes('ERR_ABORTED') ||
-                orcamentoError.message.includes('NetworkError') ||
-                orcamentoError.message.includes('fetch')) {
-              
+            if (orcamentoError.message.includes('Failed to fetch') ||
+              orcamentoError.message.includes('ERR_ABORTED') ||
+              orcamentoError.message.includes('NetworkError') ||
+              orcamentoError.message.includes('fetch')) {
+
               if (retryCount < maxRetries - 1) {
                 retryCount++;
                 const delay = Math.pow(2, retryCount) * 1000;
@@ -816,14 +841,14 @@ export default function OrcamentoForm() {
             }
             throw orcamentoError;
           }
-          
+
           orcamentoData = data;
           break;
         } catch (networkError) {
-          if (retryCount < maxRetries - 1 && 
-              (networkError instanceof TypeError || 
-               networkError.message?.includes('fetch') ||
-               networkError.message?.includes('ERR_ABORTED'))) {
+          if (retryCount < maxRetries - 1 &&
+            (networkError instanceof TypeError ||
+              networkError.message?.includes('fetch') ||
+              networkError.message?.includes('ERR_ABORTED'))) {
             retryCount++;
             const delay = Math.pow(2, retryCount) * 1000;
             // Erro de rede ao buscar orçamento - tentativa silenciada
@@ -833,7 +858,7 @@ export default function OrcamentoForm() {
           throw networkError;
         }
       }
-      
+
       if (retryCount >= maxRetries) {
         throw new Error('Falha na conexão ao buscar orçamento após múltiplas tentativas');
       }
@@ -868,9 +893,9 @@ export default function OrcamentoForm() {
 
       // Verificar se o orçamento está em modo apenas visualização
       // Cópias duplicadas devem sempre ser editáveis, independente do status
-      const isCopia = orcamentoData.solicitacao_observacao && 
-                     orcamentoData.solicitacao_observacao.includes('Cópia do orçamento');
-      
+      const isCopia = orcamentoData.solicitacao_observacao &&
+        orcamentoData.solicitacao_observacao.includes('Cópia do orçamento');
+
       if (orcamentoData.status === 'Orçamento Gerado' && !isCopia) {
         setIsViewOnly(true);
       } else {
@@ -879,15 +904,15 @@ export default function OrcamentoForm() {
 
       setOrcamento(orcamentoMapeado);
       // Removido setActiveVersionIndex - não mais necessário
-      
+
       // Carregar produtos da solicitação
       await fetchProductsSolicitacao(id);
-      
+
       // Carregar dados do cliente
       if (orcamentoMapeado.cliente_id) {
         await fetchClienteData(orcamentoMapeado.cliente_id);
       }
-      
+
       // Carregar representante baseado no consultor_id do orçamento
       if (orcamentoData.consultor_id) {
         await fetchRepresentanteById(orcamentoData.consultor_id);
@@ -949,7 +974,7 @@ export default function OrcamentoForm() {
         setConsultores([]);
       } else {
         // Filtrar apenas consultores (não administradores)
-        const consultoresFiltrados = (data || []).filter(consultor => 
+        const consultoresFiltrados = (data || []).filter(consultor =>
           !consultor.role || consultor.role.toLowerCase() !== 'admin'
         );
         setConsultores(consultoresFiltrados);
@@ -963,7 +988,7 @@ export default function OrcamentoForm() {
   const fetchRepresentante = async () => {
     try {
       let representanteData;
-      
+
       if (isConsultor && consultorData) {
         // Se for consultor, usar seus próprios dados
         representanteData = {
@@ -984,7 +1009,7 @@ export default function OrcamentoForm() {
           setRepresentante(null);
           return;
         }
-        
+
         if (data && data.length > 0) {
           representanteData = {
             id: data[0].id,
@@ -1002,7 +1027,7 @@ export default function OrcamentoForm() {
           };
         }
       }
-      
+
       setRepresentante(representanteData);
     } catch (error) {
       console.error('Erro ao carregar representante:', error);
@@ -1024,7 +1049,7 @@ export default function OrcamentoForm() {
         await fetchRepresentante();
         return;
       }
-      
+
       if (data) {
         const representanteData = {
           id: data.id,
@@ -1050,7 +1075,7 @@ export default function OrcamentoForm() {
       const maxRetries = 3;
       let retryCount = 0;
       let productsData = null;
-      
+
       while (retryCount < maxRetries) {
         try {
           const { data, error: productsError } = await supabase
@@ -1072,11 +1097,11 @@ export default function OrcamentoForm() {
 
           if (productsError) {
             // Verificar se é erro de rede que pode ser retentado
-            if (productsError.message.includes('Failed to fetch') || 
-                productsError.message.includes('ERR_ABORTED') ||
-                productsError.message.includes('NetworkError') ||
-                productsError.message.includes('fetch')) {
-              
+            if (productsError.message.includes('Failed to fetch') ||
+              productsError.message.includes('ERR_ABORTED') ||
+              productsError.message.includes('NetworkError') ||
+              productsError.message.includes('fetch')) {
+
               if (retryCount < maxRetries - 1) {
                 retryCount++;
                 const delay = Math.pow(2, retryCount) * 1000;
@@ -1087,14 +1112,14 @@ export default function OrcamentoForm() {
             }
             throw productsError;
           }
-          
+
           productsData = data;
           break;
         } catch (networkError) {
-          if (retryCount < maxRetries - 1 && 
-              (networkError instanceof TypeError || 
-               networkError.message?.includes('fetch') ||
-               networkError.message?.includes('ERR_ABORTED'))) {
+          if (retryCount < maxRetries - 1 &&
+            (networkError instanceof TypeError ||
+              networkError.message?.includes('fetch') ||
+              networkError.message?.includes('ERR_ABORTED'))) {
             retryCount++;
             const delay = Math.pow(2, retryCount) * 1000;
             // Erro de rede ao buscar produtos da solicitação - tentativa silenciada
@@ -1104,7 +1129,7 @@ export default function OrcamentoForm() {
           throw networkError;
         }
       }
-      
+
       if (retryCount >= maxRetries) {
         throw new Error('Falha na conexão ao buscar produtos da solicitação após múltiplas tentativas');
       }
@@ -1113,7 +1138,7 @@ export default function OrcamentoForm() {
         // Mapear produtos para selectedProducts (para exibição na tabela)
         const selectedProductsData = productsData.map((product) => {
           const produtoInfo = product.ecologic_products_site;
-          
+
           return {
             id: product.products_id || product.id,
             name: produtoInfo?.titulo || product.descricao || `Produto ${product.products_id}`,
@@ -1151,7 +1176,7 @@ export default function OrcamentoForm() {
                 return product.info || product.observacoes || '';
               }
             })(),
-            
+
             // Popular campos de precificação do JSON se existir
             ...(() => {
               try {
@@ -1162,22 +1187,22 @@ export default function OrcamentoForm() {
                       freteFornecedor1: parsed.pricing.frete_forn?.[0] || 0,
                       freteFornecedor2: parsed.pricing.frete_forn?.[1] || 0,
                       freteFornecedor3: parsed.pricing.frete_forn?.[2] || 0,
-                      
+
                       freteCliente1: parsed.pricing.frete_cliente?.[0] || 0,
                       freteCliente2: parsed.pricing.frete_cliente?.[1] || 0,
                       freteCliente3: parsed.pricing.frete_cliente?.[2] || 0,
-                      
+
                       person1: parsed.pricing.person?.[0] || 0,
                       person2: parsed.pricing.person?.[1] || 0,
                       person3: parsed.pricing.person?.[2] || 0,
-                      
+
                       layout1: parsed.pricing.layout?.[0] || 0,
                       layout2: parsed.pricing.layout?.[1] || 0,
                       layout3: parsed.pricing.layout?.[2] || 0,
-                      
+
                       // Custo unitário também pode vir do pricing
                       custo: parsed.pricing.custo_unit?.[0] || product.valor_unitario || 0,
-                      
+
                       // Carregar Custo Unit (manual)
                       custoUnit1: parsed.pricing.custo_unit_manual?.[0] || 0,
                       custoUnit2: parsed.pricing.custo_unit_manual?.[1] || 0,
@@ -1209,24 +1234,24 @@ export default function OrcamentoForm() {
 
         // Atualizar selectedProducts para exibir na tabela
         setSelectedProducts(selectedProductsData);
-        
+
         // Mapear produtos para itens do orçamento com dados completos
         const itens = productsData.map((product, index) => {
           const produtoInfo = product.ecologic_products_site;
-          
+
           // Determinar a quantidade correta baseada nos campos disponíveis
-          const quantidade = product.products_quantidade_01 || 
-                           product.products_quantidade_02 || 
-                           product.products_quantidade_03 || 
-                           product.quantidade || 1;
-          
+          const quantidade = product.products_quantidade_01 ||
+            product.products_quantidade_02 ||
+            product.products_quantidade_03 ||
+            product.quantidade || 1;
+
           // Garantir que todos os campos essenciais estejam preenchidos
           const valorUnitario = product.valor_unitario || 0;
-          const descricao = produtoInfo?.descricao || 
-                           produtoInfo?.titulo || 
-                           product.descricao || 
-                           `Produto ID: ${product.products_id}`;
-          
+          const descricao = produtoInfo?.descricao ||
+            produtoInfo?.titulo ||
+            product.descricao ||
+            `Produto ID: ${product.products_id}`;
+
           const item = {
             produto_id: product.products_id || product.id,
             descricao: descricao,
@@ -1241,7 +1266,7 @@ export default function OrcamentoForm() {
             modelo: produtoInfo?.tipo || product.modelo || '',
             observacoes: product.observacoes || ''
           };
-          
+
           return item;
         });
 
@@ -1254,7 +1279,7 @@ export default function OrcamentoForm() {
           valor_total: valorTotal,
           itens: itens
         }));
-        
+
         // Produtos carregados com sucesso
       } else {
         // Nenhum produto encontrado para a solicitação
@@ -1291,12 +1316,12 @@ export default function OrcamentoForm() {
   const removeItem = (itemIndex: number) => {
     const updatedItens = [...orcamento.itens];
     updatedItens.splice(itemIndex, 1);
-    
+
     // Reordenar itens
     updatedItens.forEach((item, index) => {
       item.ordem = index + 1;
     });
-    
+
     setOrcamento({
       ...orcamento,
       itens: updatedItens
@@ -1306,9 +1331,9 @@ export default function OrcamentoForm() {
   const updateItem = (itemIndex: number, field: keyof OrcamentoItem, value: string | number) => {
     const updatedItens = [...orcamento.itens];
     const item = updatedItens[itemIndex];
-    
+
     (item as any)[field] = value;
-    
+
     // Se mudou o produto, atualizar preço e descrição
     if (field === 'produto_id') {
       const produto = produtos.find(p => p.id === value);
@@ -1318,10 +1343,10 @@ export default function OrcamentoForm() {
         item.produto = produto;
       }
     }
-    
+
     // Recalcular valor total do item
     item.valor_total = item.quantidade * item.valor_unitario * (1 - item.desconto_percentual / 100);
-    
+
     setOrcamento({
       ...orcamento,
       itens: updatedItens
@@ -1340,7 +1365,7 @@ export default function OrcamentoForm() {
     if (value === null || value === undefined || value === '') {
       return null;
     }
-    
+
     // Converter para número se for string
     let numValue: number;
     if (typeof value === 'string') {
@@ -1353,22 +1378,22 @@ export default function OrcamentoForm() {
       console.warn(`Valor inválido para ${fieldName}:`, value);
       return null;
     }
-    
+
     // Verificar se é um número válido
     if (isNaN(numValue) || !isFinite(numValue)) {
       console.warn(`Valor não numérico para ${fieldName}:`, value);
       return null;
     }
-    
+
     // Limite máximo para DECIMAL(10,2): 99.999.999,99
     const MAX_DECIMAL_VALUE = 99999999.99;
-    
+
     // Se o valor excede o limite, logar e limitar
     if (Math.abs(numValue) > MAX_DECIMAL_VALUE) {
       console.warn(`Valor ${numValue} para ${fieldName} excede o limite DECIMAL(10,2). Limitando para ${MAX_DECIMAL_VALUE}`);
       return numValue > 0 ? MAX_DECIMAL_VALUE : -MAX_DECIMAL_VALUE;
     }
-    
+
     // Arredondar para 2 casas decimais
     return Math.round(numValue * 100) / 100;
   };
@@ -1391,15 +1416,15 @@ export default function OrcamentoForm() {
     // PRIORIDADE 2: Buscar na cor selecionada no JSON variacoes
     if (product.color && product.variacoes) {
       try {
-        const variacoes = Array.isArray(product.variacoes) 
-          ? product.variacoes 
+        const variacoes = Array.isArray(product.variacoes)
+          ? product.variacoes
           : JSON.parse(product.variacoes || '[]');
-        
+
         const wanted = String(product.color).trim().toLowerCase();
-        const corEncontrada = variacoes.find((v: any) => 
+        const corEncontrada = variacoes.find((v: any) =>
           String(v?.cor || '').trim().toLowerCase() === wanted
         );
-        
+
         if (corEncontrada) {
           const imageUrl = corEncontrada.link_image || corEncontrada.imagem || null;
           if (imageUrl) {
@@ -1414,7 +1439,7 @@ export default function OrcamentoForm() {
 
     // PRIORIDADE 3: Fallback para imagem principal
     const fallbackImage = product?.img_0 || product?.img_1 || product?.img_2 || null;
-    
+
     if (fallbackImage) {
       console.log(`⚠️ FALLBACK - usando imagem principal: ${fallbackImage}`);
       return fallbackImage;
@@ -1429,7 +1454,7 @@ export default function OrcamentoForm() {
     try {
       console.log('🔄 INICIANDO SALVAMENTO ROBUSTO DE PRODUTOS...');
       console.log('Produtos para processar:', produtos.length);
-      
+
       // PRIMEIRO: Remover produtos existentes para evitar duplicação
       console.log('Removendo produtos existentes para evitar duplicação...');
       const { error: deleteError } = await supabase
@@ -1482,21 +1507,21 @@ export default function OrcamentoForm() {
         // Obter informações da cor/variação selecionada
         let corSelecionada = null;
         let imagemCorSelecionada = null;
-        
+
         // PRIORIZAR selectedVariationImage do estado atual do produto
         if (product.selectedVariationImage) {
           imagemCorSelecionada = product.selectedVariationImage;
           console.log('🎯 Usando selectedVariationImage do estado:', imagemCorSelecionada);
         }
-        
+
         if (product.color && product.variacoes) {
           const variacoes = safeParse(product.variacoes);
           if (variacoes && Array.isArray(variacoes)) {
-            const variacaoEncontrada = variacoes.find(v => 
-              norm(v.cor) === norm(product.color) || 
+            const variacaoEncontrada = variacoes.find(v =>
+              norm(v.cor) === norm(product.color) ||
               norm(v.nome) === norm(product.color)
             );
-            
+
             if (variacaoEncontrada) {
               corSelecionada = {
                 cor: variacaoEncontrada.cor || variacaoEncontrada.nome,
@@ -1504,7 +1529,7 @@ export default function OrcamentoForm() {
                 codigo: variacaoEncontrada.codigo,
                 imagem: variacaoEncontrada.imagem
               };
-              
+
               // Se não temos selectedVariationImage, usar a imagem da variação encontrada
               if (!imagemCorSelecionada) {
                 imagemCorSelecionada = variacaoEncontrada.imagem;
@@ -1548,13 +1573,13 @@ export default function OrcamentoForm() {
           // PRIORIDADE 3: busca nas variações do produto usando a cor atual
           if (product.variacoes && corParaUsar) {
             const variacoes = safeParse(product.variacoes);
-            
+
             // Procurar pela variação correspondente à cor selecionada
             if (Array.isArray(variacoes)) {
-              const variacaoCorrespondente = variacoes.find((v: any) => 
+              const variacaoCorrespondente = variacoes.find((v: any) =>
                 v.cor && v.cor.toLowerCase().trim() === corParaUsar.toLowerCase().trim()
               );
-              
+
               if (variacaoCorrespondente && variacaoCorrespondente.imagem) {
                 console.log('✅ Usando imagem das variações para cor atual:', variacaoCorrespondente.imagem);
                 return variacaoCorrespondente.imagem;
@@ -1591,7 +1616,7 @@ export default function OrcamentoForm() {
           if (corParaUsar) {
             const corNormalizadaParaBusca = corParaUsar.toLowerCase().trim();
             const imagemCor = colorImageMap[corNormalizadaParaBusca];
-            
+
             if (imagemCor) {
               console.log('✅ Usando mapeamento estático para cor atual:', imagemCor);
               return imagemCor;
@@ -1599,14 +1624,14 @@ export default function OrcamentoForm() {
           }
 
           // PRIORIDADE 5: fallback inteligente
-          const fallbackImage = productData?.img_0 || productData?.img_1 || productData?.img_2 || 
-                               product.img_0 || product.img_1 || product.img_2;
+          const fallbackImage = productData?.img_0 || productData?.img_1 || productData?.img_2 ||
+            product.img_0 || product.img_1 || product.img_2;
           console.log('⚠️ Usando fallback:', fallbackImage);
           return fallbackImage;
         };
 
         const finalImageSrc = getValidImageUrl(getImageForColorSync(product) || '/placeholder-product.svg');
-        
+
         console.log(`🔍 ANÁLISE DETALHADA - Produto ${index + 1}:`, {
           productId: product.id,
           productName: product.name || product.titulo,
@@ -1618,16 +1643,16 @@ export default function OrcamentoForm() {
           originalData: product.originalData ? 'Tem originalData' : 'Sem originalData',
           // ANÁLISE CRÍTICA: Verificar se a imagem selecionada está sendo capturada
           imagemCapturadaCorreta: product.selectedVariationImage === imagemCorSelecionada,
-          prioridadeImagem: product.selectedVariationImage ? 'selectedVariationImage' : 
-                           imagemCorSelecionada ? 'imagemCorSelecionada' : 
-                           'fallback'
+          prioridadeImagem: product.selectedVariationImage ? 'selectedVariationImage' :
+            imagemCorSelecionada ? 'imagemCorSelecionada' :
+              'fallback'
         });
-        
+
         // Validar e limitar todos os campos numéricos DECIMAL(10,2)
         const custoValidado = validateDecimalValue(product.custo, `custo do produto ${index + 1}`);
         const precoUnitarioValidado = validateDecimalValue(product.preco_unitario, `preco_unitario do produto ${index + 1}`);
         const valorUnitarioValidado = validateDecimalValue(product.valor_unitario, `valor_unitario do produto ${index + 1}`);
-        
+
         // CORREÇÃO: Mapear preco1, preco2, preco3 para valor_qtd01, valor_qtd02, valor_qtd03
         // Calcular PREÇO UNIT ajustado (fornecedor × fator × personalização) para cada faixa
         const q1 = product.quantity1 || 0;
@@ -1644,55 +1669,60 @@ export default function OrcamentoForm() {
         const freteUnit3 = q3 > 0 && (product.frete3 || 0) > 0 ? Math.max((product.frete3 || 0) / q3, 0.01) : 0;
         // CORREÇÃO CRÍTICA: Usar os mesmos cálculos que são exibidos na tela
         // Calcular os valores baseados na lógica de exibição (subtotalCalculado)
-        
+
         // Buscar os valores calculados da mesma forma que na exibição
         // IMPORTANTE: Usar os dados do produto que vêm do estado React, não do banco
         const custoUnit1 = typeof product.custoUnit1 === 'number' ? product.custoUnit1 : (parseFloat(String(product.custoUnit1)) || 0);
         const custoUnit2 = typeof product.custoUnit2 === 'number' ? product.custoUnit2 : (parseFloat(String(product.custoUnit2)) || 0);
         const custoUnit3 = typeof product.custoUnit3 === 'number' ? product.custoUnit3 : (parseFloat(String(product.custoUnit3)) || 0);
-        
+
         const freteFornecedor1 = typeof product.freteFornecedor1 === 'number' ? product.freteFornecedor1 : (parseFloat(String(product.freteFornecedor1)) || 0);
         const freteFornecedor2 = typeof product.freteFornecedor2 === 'number' ? product.freteFornecedor2 : (parseFloat(String(product.freteFornecedor2)) || 0);
         const freteFornecedor3 = typeof product.freteFornecedor3 === 'number' ? product.freteFornecedor3 : (parseFloat(String(product.freteFornecedor3)) || 0);
-        
+
         const freteCliente1 = typeof product.freteCliente1 === 'number' ? product.freteCliente1 : (parseFloat(String(product.freteCliente1)) || 0);
         const freteCliente2 = typeof product.freteCliente2 === 'number' ? product.freteCliente2 : (parseFloat(String(product.freteCliente2)) || 0);
         const freteCliente3 = typeof product.freteCliente3 === 'number' ? product.freteCliente3 : (parseFloat(String(product.freteCliente3)) || 0);
-        
+
         const person1Val = typeof product.person1 === 'number' ? product.person1 : (parseFloat(String(product.person1)) || 0);
         const person2Val = typeof product.person2 === 'number' ? product.person2 : (parseFloat(String(product.person2)) || 0);
         const person3Val = typeof product.person3 === 'number' ? product.person3 : (parseFloat(String(product.person3)) || 0);
-        
+
         const layout1Val = typeof product.layout1 === 'number' ? product.layout1 : (parseFloat(String(product.layout1)) || 0);
         const layout2Val = typeof product.layout2 === 'number' ? product.layout2 : (parseFloat(String(product.layout2)) || 0);
         const layout3Val = typeof product.layout3 === 'number' ? product.layout3 : (parseFloat(String(product.layout3)) || 0);
-        
+
         const fator1 = typeof product.fator1 === 'number' ? product.fator1 : (parseFloat(String(product.fator1)) || 1);
         const fator2 = typeof product.fator2 === 'number' ? product.fator2 : (parseFloat(String(product.fator2)) || 1);
         const fator3 = typeof product.fator3 === 'number' ? product.fator3 : (parseFloat(String(product.fator3)) || 1);
-        
-        // CÁLCULO EXATO IGUAL À EXIBIÇÃO
+
+        // CÁLCULO EXATO IGUAL À EXIBIÇÃO COM NOVA LÓGICA DE MARGEM
         const custoCalculado1 = (q1 * custoUnit1) + freteFornecedor1 + freteCliente1 + person1Val + layout1Val;
         const custoCalculado2 = (q2 * custoUnit2) + freteFornecedor2 + freteCliente2 + person2Val + layout2Val;
         const custoCalculado3 = (q3 * custoUnit3) + freteFornecedor3 + freteCliente3 + person3Val + layout3Val;
-        
-        const subtotalCalculado1 = custoCalculado1 * (fator1 || 1);
-        const subtotalCalculado2 = custoCalculado2 * (fator2 || 1);
-        const subtotalCalculado3 = custoCalculado3 * (fator3 || 1);
-        
+
+        // NOVA LÓGICA: Converter fator para margem e calcular preço de venda
+        const margem1 = converterFatorParaMargem(fator1 || 1);
+        const margem2 = converterFatorParaMargem(fator2 || 1);
+        const margem3 = converterFatorParaMargem(fator3 || 1);
+
+        const subtotalCalculado1 = calcularPrecoVenda(custoCalculado1, margem1);
+        const subtotalCalculado2 = calcularPrecoVenda(custoCalculado2, margem2);
+        const subtotalCalculado3 = calcularPrecoVenda(custoCalculado3, margem3);
+
         // VENDA UNIT. = subtotalCalculado / quantidade (igual à exibição)
         const vendaUnit1 = (q1 > 0) ? (subtotalCalculado1 / q1) : 0;
         const vendaUnit2 = (q2 > 0) ? (subtotalCalculado2 / q2) : 0;
         const vendaUnit3 = (q3 > 0) ? (subtotalCalculado3 / q3) : 0;
-        
+
         // VALOR DE VENDA = subtotalCalculado (igual à exibição)
         const valorVenda1 = subtotalCalculado1;
         const valorVenda2 = subtotalCalculado2;
         const valorVenda3 = subtotalCalculado3;
-        
+
         // LÓGICA CORRIGIDA: Usar a faixa com MAIOR quantidade ou MAIOR valor
         let valorUnitarioFinal, valorTotalFinal;
-        
+
         if (q1 > 0 && q1 >= q2 && q1 >= q3) {
           // Faixa 1 tem a maior quantidade
           valorUnitarioFinal = vendaUnit1;
@@ -1710,20 +1740,29 @@ export default function OrcamentoForm() {
           valorUnitarioFinal = valorUnitarioValidado || 0;
           valorTotalFinal = 0;
         }
-        
+
         // LOG PARA DEBUG - Verificar se os cálculos estão corretos
         console.log(`🔢 DEBUG Produto ${index + 1} - Cálculos:`, {
           q1, q2, q3,
           custoUnit1, custoUnit2, custoUnit3,
           person1Val, person2Val, person3Val,
           fator1, fator2, fator3,
+          // Mostrar conversão de fator para margem
+          margem1, margem2, margem3,
           custoCalculado1, custoCalculado2, custoCalculado3,
-          subtotalCalculado1, subtotalCalculado2, subtotalCalculado3,
+          // Comparar lógica antiga vs nova
+          subtotalCalculado1_antigo: custoCalculado1 * (fator1 || 1),
+          subtotalCalculado1_novo: subtotalCalculado1,
+          subtotalCalculado2, subtotalCalculado3,
           vendaUnit1, vendaUnit2, vendaUnit3,
           valorVenda1, valorVenda2, valorVenda3,
-          valorUnitarioFinal, valorTotalFinal
+          valorUnitarioFinal, valorTotalFinal,
+          // Validar margem real
+          margemReal1: custoCalculado1 > 0 ? ((subtotalCalculado1 - custoCalculado1) / subtotalCalculado1) : 0,
+          margemReal2: custoCalculado2 > 0 ? ((subtotalCalculado2 - custoCalculado2) / subtotalCalculado2) : 0,
+          margemReal3: custoCalculado3 > 0 ? ((subtotalCalculado3 - custoCalculado3) / subtotalCalculado3) : 0
         });
-        
+
         // Criar uma linha separada para cada produto (mesmo produto com cores diferentes = linhas distintas)
         // Cada produto será salvo com suas quantidades e preços nas respectivas colunas
         const produtoProcessado = {
@@ -1744,19 +1783,19 @@ export default function OrcamentoForm() {
           valor_qtd01: validateDecimalValue(valorVenda1, `valor_qtd01 do produto ${index + 1}`) || 0,
           valor_qtd02: validateDecimalValue(valorVenda2, `valor_qtd02 do produto ${index + 1}`) || 0,
           valor_qtd03: validateDecimalValue(valorVenda3, `valor_qtd03 do produto ${index + 1}`) || 0,
-          
+
           // SALVAR OS VALORES CORRETOS
           valor_unitario: validateDecimalValue(valorUnitarioFinal, `valor_unitario final do produto ${index + 1}`) || 0,
           valor_total: validateDecimalValue(valorTotalFinal, `valor_total final do produto ${index + 1}`) || 0,
 
           // Novos campos de formação de preço (salvos em JSON na coluna info)
           // frete_forn_1: ... (removido para evitar erro de coluna inexistente)
-          
+
           // Agrupar detalhes de preço em um objeto JSON
           info: JSON.stringify({
             // Preservar info original se existir (como string ou objeto)
             original_info: product.info || null,
-            
+
             // Detalhes de preço
             pricing: {
               frete_forn: [
@@ -1875,13 +1914,13 @@ export default function OrcamentoForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Verificar se o orçamento já foi gerado
     if (orcamento.status === 'Orçamento Enviado' || isViewOnly) {
       toast.error('Este orçamento já foi gerado e não pode ser editado.');
       return;
     }
-    
+
     setLoading(true);
 
     try {
@@ -1971,20 +2010,20 @@ export default function OrcamentoForm() {
       if (orcamentoError) throw orcamentoError;
 
       console.log('Novo orçamento criado com sucesso:', newOrcamento);
-      
+
       // Salvar produtos selecionados na tabela products_solicitacao
       if (selectedProducts && selectedProducts.length > 0) {
         await salvarInformacoesProdutos(newOrcamento.solicitacao_id, selectedProducts);
       }
-      
+
       toast.success('Orçamento criado com sucesso!');
-      
+
       // Tornar o formulário apenas visualizável
       setIsViewOnly(true);
-      
+
       // Retornar o orçamento criado para que o botão "Gerar orçamento" possa acessar o ID
       return { id: newOrcamento.solicitacao_id, ...newOrcamento };
-      
+
     } catch (error) {
       toast.error('Erro ao salvar orçamento');
       throw error; // Re-throw para que o botão "Gerar orçamento" possa capturar o erro
@@ -2078,7 +2117,7 @@ export default function OrcamentoForm() {
 
         // Atualizar o estado com o novo ID
         setOrcamento(prev => ({ ...prev, id: newOrcamento.solicitacao_id }));
-        
+
         // Salvar produtos se existirem
         if (selectedProducts && selectedProducts.length > 0) {
           await salvarInformacoesProdutos(newOrcamento.solicitacao_id, selectedProducts);
@@ -2097,19 +2136,19 @@ export default function OrcamentoForm() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Verificar se o orçamento já foi gerado
     if (orcamento.status === 'Orçamento Enviado' || isViewOnly) {
       toast.error('Este orçamento já foi gerado e não pode ser editado.');
       return;
     }
-    
+
     // Verificar se já foi editado uma vez
     if (hasBeenEdited) {
       toast.error('Este orçamento já foi editado. Não é possível editar novamente.');
       return;
     }
-    
+
     setUpdating(true);
 
     try {
@@ -2120,7 +2159,7 @@ export default function OrcamentoForm() {
       }
 
 
-      
+
       const orcamentoData = {
         ...orcamento,
         valor_total: calculateTotal()
@@ -2196,7 +2235,7 @@ export default function OrcamentoForm() {
 
       // Marcar como editado para impedir futuras edições
       setHasBeenEdited(true);
-      
+
       console.log('Orçamento atualizado com sucesso');
       toast.success('Orçamento atualizado com sucesso!');
       navigate('/orcamentos');
@@ -2226,7 +2265,7 @@ export default function OrcamentoForm() {
     setIsSearching(true);
     try {
       const normalizedTerm = norm(term);
-      
+
       // Buscar APENAS por título ou código/referência/ID
       const { data, error } = await supabase
         .from('ecologic_products_site')
@@ -2246,9 +2285,9 @@ export default function OrcamentoForm() {
       const filteredResults = data?.filter(product => {
         const normalizedTitle = norm(product.titulo);
         const normalizedCode = norm(product.codigo);
-        return normalizedTitle.includes(normalizedTerm) || 
-               normalizedCode.includes(normalizedTerm) ||
-               product.id.toString() === term;
+        return normalizedTitle.includes(normalizedTerm) ||
+          normalizedCode.includes(normalizedTerm) ||
+          product.id.toString() === term;
       }) || [];
 
       // Mapear para o formato esperado
@@ -2301,7 +2340,7 @@ export default function OrcamentoForm() {
         const preco2 = product.preco2 || 0;
         const valorTotalProduto = (quantidade1 * preco1) + (quantidade2 * preco2);
 
-        
+
         return {
           ...product,
           item_orcamento_id: product.item_orcamento_id || `new-${index}`,
@@ -2334,7 +2373,7 @@ export default function OrcamentoForm() {
     // Obter variações do produto para determinar a cor padrão
     const getProductVariations = (product: any) => {
       const variacoesData = product.variacoes || product.originalData?.variacoes;
-      
+
       if (!variacoesData) return [];
 
       let variacoes = variacoesData;
@@ -2550,7 +2589,7 @@ export default function OrcamentoForm() {
           {orcamento?.id && <p>Orçamento #{orcamento.id}</p>}
         </div>
       </div>
-      
+
       {/* Cabeçalho do Orçamento */}
       <div className="bg-white rounded-lg shadow-sm border">
         <div className="p-6">
@@ -2588,10 +2627,10 @@ export default function OrcamentoForm() {
               {/* Dados do Cliente */}
               <div className="flex-1">
                 <h3 className="text-sm font-medium text-gray-700 mb-3">Dados do cliente</h3>
-                
+
                 {/* Campo de busca de clientes */}
                 <div className="mb-4">
-                  
+
                   <div className="relative">
                     <input
                       type="text"
@@ -2608,7 +2647,7 @@ export default function OrcamentoForm() {
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
                       </div>
                     )}
-                    
+
                     {/* Dropdown com resultados da busca de clientes */}
                     {showClientDropdown && clientSearchResults.length > 0 && (
                       <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
@@ -2625,7 +2664,7 @@ export default function OrcamentoForm() {
                         ))}
                       </div>
                     )}
-                    
+
                     {/* Mensagem quando não há resultados */}
                     {showClientDropdown && clientSearchTerm.length >= 2 && clientSearchResults.length === 0 && !isSearchingClients && (
                       <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-4 text-center text-gray-500">
@@ -2633,19 +2672,18 @@ export default function OrcamentoForm() {
                       </div>
                     )}
                   </div>
-                  
+
                   {/* Mensagem de feedback */}
                   {clientSearchMessage && (
-                    <div className={`mt-2 p-2 rounded-md text-sm ${
-                      clientSearchMessage.includes('sucesso') 
-                        ? 'bg-green-100 text-green-700 border border-green-200' 
-                        : 'bg-gray-100 text-gray-700 border border-gray-200'
-                    }`}>
+                    <div className={`mt-2 p-2 rounded-md text-sm ${clientSearchMessage.includes('sucesso')
+                      ? 'bg-green-100 text-green-700 border border-green-200'
+                      : 'bg-gray-100 text-gray-700 border border-gray-200'
+                      }`}>
                       {clientSearchMessage}
                     </div>
                   )}
                 </div>
-                
+
                 {/* Dados do cliente selecionado */}
                 <div className="space-y-2 text-sm">
                   <div><span className="font-medium">Empresa:</span> {clienteSelecionado?.empresa || 'Não informado'}</div>
@@ -2654,7 +2692,7 @@ export default function OrcamentoForm() {
                   <div><span className="font-medium">Telefone:</span> {clienteSelecionado?.telefone || 'Não informado'}</div>
                   <div><span className="font-medium">Email:</span> {clienteSelecionado?.email || 'Não informado'}</div>
                   <div><span className="font-medium">Endereço:</span> {
-                    clienteSelecionado?.endereco ? 
+                    clienteSelecionado?.endereco ?
                       `${clienteSelecionado.endereco.rua || ''} ${clienteSelecionado.endereco.numero || ''} - ${clienteSelecionado.endereco.bairro || ''}, ${clienteSelecionado.endereco.cidade || ''} - ${clienteSelecionado.endereco.estado || ''}`.trim().replace(/^[,\s-]+|[,\s-]+$/g, '') || 'Não informado'
                       : 'Não informado'
                   }</div>
@@ -2699,7 +2737,7 @@ export default function OrcamentoForm() {
                 <div>
                   <h4 className="text-sm font-medium text-gray-700 mb-3 truncate" title="Dados do representante">Dados do representante</h4>
                   <div className="space-y-2 text-sm bg-gray-50 p-4 rounded-md">
-                    <div><span className="font-medium">Empresa:</span> Ecologic Brindes</div>        
+                    <div><span className="font-medium">Empresa:</span> Ecologic Brindes</div>
                     <div><span className="font-medium">Nome:</span> {representante?.user_name || 'Não informado'}</div>
                     <div><span className="font-medium">Email:</span> {representante?.user_email || 'Não informado'}</div>
                     <div><span className="font-medium">CNPJ:</span> 12.345.678/0001-90</div>
@@ -2718,7 +2756,7 @@ export default function OrcamentoForm() {
         <div className="bg-white rounded-lg shadow-sm border">
           <div className="p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Adicionar Produtos</h2>
-            
+
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Para incluir um produto digite o nome ou referência:
@@ -2739,7 +2777,7 @@ export default function OrcamentoForm() {
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
                   </div>
                 )}
-                
+
                 {/* Dropdown com resultados da busca */}
                 {showDropdown && searchResults.length > 0 && (
                   <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
@@ -2773,7 +2811,7 @@ export default function OrcamentoForm() {
                               </div>
                             )}
                           </div>
-                          
+
                           {/* Informações do produto */}
                           <div className="flex-1 min-w-0">
                             <div className="font-medium text-gray-900 truncate">{product.name}</div>
@@ -2789,7 +2827,7 @@ export default function OrcamentoForm() {
                               )}
                             </div>
                           </div>
-                          
+
                           {/* Fonte */}
                           <span className="text-xs text-gray-400 flex-shrink-0">
                             {product.source === 'products_solicitacao' ? 'Solicitação' : 'Catálogo'}
@@ -2799,7 +2837,7 @@ export default function OrcamentoForm() {
                     ))}
                   </div>
                 )}
-                
+
                 {/* Mensagem quando não há resultados */}
                 {showDropdown && searchTerm.length >= 2 && searchResults.length === 0 && !isSearching && (
                   <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-4 text-center text-gray-500">
@@ -2816,7 +2854,7 @@ export default function OrcamentoForm() {
           {/* Tabela de Produtos */}
           <div className="p-6 border-t border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Produtos Adicionados</h2>
-            
+
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 print-products-table">
                 <thead className="bg-gray-50">
@@ -2842,12 +2880,13 @@ export default function OrcamentoForm() {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {(() => {
                     // Função para consolidar produtos por ID - Versão Corrigida
+
                     const consolidateProducts = (products: any[]) => {
                       const consolidated: { [key: string]: any } = {};
-                      
+
                       products.forEach((product, index) => {
                         const key = product.id.toString();
-                        
+
                         if (!consolidated[key]) {
                           // Primeiro produto com este ID - preservar valores existentes
                           consolidated[key] = {
@@ -2864,7 +2903,7 @@ export default function OrcamentoForm() {
                           // Produto duplicado - adicionar como quantidade adicional
                           const existing = consolidated[key];
                           existing.originalIndexes.push(index);
-                          
+
                           // Preservar valores já existentes nos campos quantity2/3 e preco2/3
                           if (existing.quantity2 === 0 && (product.quantity2 > 0 || product.quantity > 0)) {
                             existing.quantity2 = product.quantity2 || product.quantity || 0;
@@ -2875,1033 +2914,1024 @@ export default function OrcamentoForm() {
                           }
                         }
                       });
-                      
+
                       return Object.values(consolidated);
                     };
-                    
+
                     const consolidatedProducts = consolidateProducts(selectedProducts);
-                    
+
                     return consolidatedProducts.map((product, consolidatedIndex) => {
-                    const quantidade1 = product.quantity || 0;
-                    const quantidade2 = product.quantity2 || 0;
+                      const quantidade1 = product.quantity || 0;
+                      const quantidade2 = product.quantity2 || 0;
 
-                    // Garantir que os preços sejam números válidos
-                    const preco1 = typeof product.price === 'number' ? product.price : (parseFloat(String(product.price)) || 0);
-                    const preco2 = typeof product.preco2 === 'number' ? product.preco2 : (parseFloat(String(product.preco2)) || 0);
+                      // Garantir que os preços sejam números válidos
+                      const preco1 = typeof product.price === 'number' ? product.price : (parseFloat(String(product.price)) || 0);
+                      const preco2 = typeof product.preco2 === 'number' ? product.preco2 : (parseFloat(String(product.preco2)) || 0);
 
-                    // Garantir que os fatores sejam números válidos (padrão 1.0)
-                    const fator1 = typeof product.fator1 === 'number' ? product.fator1 : (parseFloat(String(product.fator1)) || 1);
-                    const fator2 = typeof product.fator2 === 'number' ? product.fator2 : (parseFloat(String(product.fator2)) || 1);
-                    const fator3 = typeof product.fator3 === 'number' ? product.fator3 : (parseFloat(String(product.fator3)) || 1);
+                      // Garantir que os fatores sejam números válidos (padrão 1.0)
+                      const fator1 = typeof product.fator1 === 'number' ? product.fator1 : (parseFloat(String(product.fator1)) || 1);
+                      const fator2 = typeof product.fator2 === 'number' ? product.fator2 : (parseFloat(String(product.fator2)) || 1);
+                      const fator3 = typeof product.fator3 === 'number' ? product.fator3 : (parseFloat(String(product.fator3)) || 1);
 
-                    const valPers1 = 0;
-                    const valPers2 = 0;
-                    const valPers3 = 0;
-                    const precoVendaReal1 = (preco1 * fator1) + valPers1;
-                    const precoVendaReal2 = (preco2 * fator2) + valPers2;
-                    const precoVendaReal3 = ((product.preco3 || 0) * fator3) + valPers3;
+                      const valPers1 = 0;
+                      const valPers2 = 0;
+                      const valPers3 = 0;
+                      const precoVendaReal1 = calcularPrecoVenda(preco1, fator1) + valPers1;
+                      const precoVendaReal2 = calcularPrecoVenda(preco2, fator2) + valPers2;
+                      const precoVendaReal3 = calcularPrecoVenda((product.preco3 || 0), fator3) + valPers3;
 
-                    const subtotal1 = quantidade1 * precoVendaReal1;
-                    const subtotal2 = quantidade2 * precoVendaReal2;
-                    
-                    // Novos campos para cálculo de CUSTO
-                    const custoUnit1 = typeof product.custoUnit1 === 'number' ? product.custoUnit1 : (parseFloat(String(product.custoUnit1)) || 0);
-                    const custoUnit2 = typeof product.custoUnit2 === 'number' ? product.custoUnit2 : (parseFloat(String(product.custoUnit2)) || 0);
-                    const custoUnit3 = typeof product.custoUnit3 === 'number' ? product.custoUnit3 : (parseFloat(String(product.custoUnit3)) || 0);
-                    const freteFornecedor1 = typeof product.freteFornecedor1 === 'number' ? product.freteFornecedor1 : (parseFloat(String(product.freteFornecedor1)) || 0);
-                    const freteFornecedor2 = typeof product.freteFornecedor2 === 'number' ? product.freteFornecedor2 : (parseFloat(String(product.freteFornecedor2)) || 0);
-                    const freteFornecedor3 = typeof product.freteFornecedor3 === 'number' ? product.freteFornecedor3 : (parseFloat(String(product.freteFornecedor3)) || 0);
-                    const freteCliente1 = typeof product.freteCliente1 === 'number' ? product.freteCliente1 : (parseFloat(String(product.freteCliente1)) || 0);
-                    const freteCliente2 = typeof product.freteCliente2 === 'number' ? product.freteCliente2 : (parseFloat(String(product.freteCliente2)) || 0);
-                    const freteCliente3 = typeof product.freteCliente3 === 'number' ? product.freteCliente3 : (parseFloat(String(product.freteCliente3)) || 0);
-                    const person1Val = typeof product.person1 === 'number' ? product.person1 : (parseFloat(String(product.person1)) || 0);
-                    const person2Val = typeof product.person2 === 'number' ? product.person2 : (parseFloat(String(product.person2)) || 0);
-                    const person3Val = typeof product.person3 === 'number' ? product.person3 : (parseFloat(String(product.person3)) || 0);
-                    const layout1Val = typeof product.layout1 === 'number' ? product.layout1 : (parseFloat(String(product.layout1)) || 0);
-                    const layout2Val = typeof product.layout2 === 'number' ? product.layout2 : (parseFloat(String(product.layout2)) || 0);
-                    const layout3Val = typeof product.layout3 === 'number' ? product.layout3 : (parseFloat(String(product.layout3)) || 0);
-                    
-                    const custoCalculado1 = (quantidade1 * custoUnit1) + freteFornecedor1 + freteCliente1 + person1Val + layout1Val;
-                    const custoCalculado2 = (quantidade2 * custoUnit2) + freteFornecedor2 + freteCliente2 + person2Val + layout2Val;
-                    const custoCalculado3 = ((product.quantity3 || 0) * custoUnit3) + freteFornecedor3 + freteCliente3 + person3Val + layout3Val;
-                    
-                    const subtotalCalculado1 = custoCalculado1 * (fator1 || 1);
-                    const subtotalCalculado2 = custoCalculado2 * (fator2 || 1);
-                    const subtotalCalculado3 = custoCalculado3 * (fator3 || 1);
-                    
-                    return (
+                      const subtotal1 = quantidade1 * precoVendaReal1;
+                      const subtotal2 = quantidade2 * precoVendaReal2;
+
+                      // Novos campos para cálculo de CUSTO
+                      const custoUnit1 = typeof product.custoUnit1 === 'number' ? product.custoUnit1 : (parseFloat(String(product.custoUnit1)) || 0);
+                      const custoUnit2 = typeof product.custoUnit2 === 'number' ? product.custoUnit2 : (parseFloat(String(product.custoUnit2)) || 0);
+                      const custoUnit3 = typeof product.custoUnit3 === 'number' ? product.custoUnit3 : (parseFloat(String(product.custoUnit3)) || 0);
+                      const freteFornecedor1 = typeof product.freteFornecedor1 === 'number' ? product.freteFornecedor1 : (parseFloat(String(product.freteFornecedor1)) || 0);
+                      const freteFornecedor2 = typeof product.freteFornecedor2 === 'number' ? product.freteFornecedor2 : (parseFloat(String(product.freteFornecedor2)) || 0);
+                      const freteFornecedor3 = typeof product.freteFornecedor3 === 'number' ? product.freteFornecedor3 : (parseFloat(String(product.freteFornecedor3)) || 0);
+                      const freteCliente1 = typeof product.freteCliente1 === 'number' ? product.freteCliente1 : (parseFloat(String(product.freteCliente1)) || 0);
+                      const freteCliente2 = typeof product.freteCliente2 === 'number' ? product.freteCliente2 : (parseFloat(String(product.freteCliente2)) || 0);
+                      const freteCliente3 = typeof product.freteCliente3 === 'number' ? product.freteCliente3 : (parseFloat(String(product.freteCliente3)) || 0);
+                      const person1Val = typeof product.person1 === 'number' ? product.person1 : (parseFloat(String(product.person1)) || 0);
+                      const person2Val = typeof product.person2 === 'number' ? product.person2 : (parseFloat(String(product.person2)) || 0);
+                      const person3Val = typeof product.person3 === 'number' ? product.person3 : (parseFloat(String(product.person3)) || 0);
+                      const layout1Val = typeof product.layout1 === 'number' ? product.layout1 : (parseFloat(String(product.layout1)) || 0);
+                      const layout2Val = typeof product.layout2 === 'number' ? product.layout2 : (parseFloat(String(product.layout2)) || 0);
+                      const layout3Val = typeof product.layout3 === 'number' ? product.layout3 : (parseFloat(String(product.layout3)) || 0);
+
+                      const custoCalculado1 = (quantidade1 * custoUnit1) + freteFornecedor1 + freteCliente1 + person1Val + layout1Val;
+                      const custoCalculado2 = (quantidade2 * custoUnit2) + freteFornecedor2 + freteCliente2 + person2Val + layout2Val;
+                      const custoCalculado3 = ((product.quantity3 || 0) * custoUnit3) + freteFornecedor3 + freteCliente3 + person3Val + layout3Val;
+
+                      const subtotalCalculado1 = calcularPrecoVenda(custoCalculado1, fator1 || 1);
+                      const subtotalCalculado2 = calcularPrecoVenda(custoCalculado2, fator2 || 1);
+                      const subtotalCalculado3 = calcularPrecoVenda(custoCalculado3, fator3 || 1);
+
+                      return (
                         <tr key={`consolidated-${product.id}-${consolidatedIndex}-${product.groupIndex || 0}`} className="hover:bg-gray-50">
-                        {/* Coluna Produto - Expandida para incluir informações */}
-                        <td className="px-2 py-3" style={{ width: '180px', minWidth: '180px' }}>
-                          <div className="flex flex-col space-y-2">
-                            {/* Seção Principal do Produto */}
-                            <div className="flex items-start space-x-2 p-2 bg-gray-50 rounded-lg border">
-                              {/* Imagem do Produto */}
-                              <ProductImage key={`${product.id}-${product.color || 'no-color'}`} product={product} />
-                              
-                              {/* Informações do Produto */}
-                              <div className="flex-1 min-w-0">
-                                <div className="text-xs font-medium text-gray-900" style={{ display: '-webkit-box', WebkitLineClamp: showTitles?.[product.id] ? 'unset' as any : 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-word' }}>
-                                  {product.name || product.titulo || 'Produto sem nome'}
-                                </div>
-                                <button
-                                  type="button"
-                                  className="text-[10px] text-blue-600 mt-1"
-                                  onClick={() => setShowTitles(prev => ({ ...prev, [product.id]: !prev?.[product.id] }))}
-                                >
-                                  {showTitles?.[product.id] ? 'ver menos' : 'ver mais'}
-                                </button>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  ID: {product.id}
-                                </p>
-                                {product.color && (
-                                  <p className="text-xs text-blue-600 mt-1">
-                                    Cor: {product.color}
+                          {/* Coluna Produto - Expandida para incluir informações */}
+                          <td className="px-2 py-3" style={{ width: '180px', minWidth: '180px' }}>
+                            <div className="flex flex-col space-y-2">
+                              {/* Seção Principal do Produto */}
+                              <div className="flex items-start space-x-2 p-2 bg-gray-50 rounded-lg border">
+                                {/* Imagem do Produto */}
+                                <ProductImage key={`${product.id}-${product.color || 'no-color'}`} product={product} />
+
+                                {/* Informações do Produto */}
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-xs font-medium text-gray-900" style={{ display: '-webkit-box', WebkitLineClamp: showTitles?.[product.id] ? 'unset' as any : 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'break-word' }}>
+                                    {product.name || product.titulo || 'Produto sem nome'}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="text-[10px] text-blue-600 mt-1"
+                                    onClick={() => setShowTitles(prev => ({ ...prev, [product.id]: !prev?.[product.id] }))}
+                                  >
+                                    {showTitles?.[product.id] ? 'ver menos' : 'ver mais'}
+                                  </button>
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    ID: {product.id}
                                   </p>
-                                )}
+                                  {product.color && (
+                                    <p className="text-xs text-blue-600 mt-1">
+                                      Cor: {product.color}
+                                    </p>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                            
-                            {/* Seção de Variações/Opções */}
-                            <div className="border border-gray-200 rounded-lg p-2 bg-white">
-                              <div className="flex items-center justify-between mb-1">
-                                <h5 className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
-                                  Variações
-                                </h5>
-                                <span className="text-xs text-gray-500">
+
+                              {/* Seção de Variações/Opções */}
+                              <div className="border border-gray-200 rounded-lg p-2 bg-white">
+                                <div className="flex items-center justify-between mb-1">
+                                  <h5 className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                                    Variações
+                                  </h5>
+                                  <span className="text-xs text-gray-500">
+                                    {(() => {
+                                      // Debug: Log product data to console
+                                      console.log('Product data for variations:', {
+                                        product: product,
+                                        originalData: product.originalData,
+                                        variacoes: product.variacoes,
+                                        originalDataVariacoes: product.originalData?.variacoes,
+                                        ecologicVariacoes: product.originalData?.ecologic_products_site?.variacoes
+                                      });
+
+                                      // Try multiple sources for variations
+                                      const productData = product.originalData?.ecologic_products_site || product.originalData || product;
+                                      const variacoesData = product.variacoes || productData?.variacoes || product.originalData?.variacoes;
+
+                                      if (variacoesData) {
+                                        try {
+                                          let variacoes = variacoesData;
+                                          if (typeof variacoes === 'string') {
+                                            variacoes = JSON.parse(variacoes);
+                                          }
+                                          if (Array.isArray(variacoes)) {
+                                            console.log('Found variations:', variacoes);
+                                            return `${variacoes.length} opções`;
+                                          }
+                                        } catch (error) {
+                                          console.error('Error parsing variations:', error);
+                                          return '0 opções';
+                                        }
+                                      }
+                                      console.log('No variations found');
+                                      return '0 opções';
+                                    })()}
+                                  </span>
+                                </div>
+
+                                {/* Lista de Variações com Checkboxes - Com scroll */}
+                                <div className="space-y-1 max-h-32 overflow-y-auto">
                                   {(() => {
-                                    // Debug: Log product data to console
-                                    console.log('Product data for variations:', {
-                                      product: product,
-                                      originalData: product.originalData,
-                                      variacoes: product.variacoes,
-                                      originalDataVariacoes: product.originalData?.variacoes,
-                                      ecologicVariacoes: product.originalData?.ecologic_products_site?.variacoes
-                                    });
-                                    
-                                    // Try multiple sources for variations
                                     const productData = product.originalData?.ecologic_products_site || product.originalData || product;
                                     const variacoesData = product.variacoes || productData?.variacoes || product.originalData?.variacoes;
-                                    
+
                                     if (variacoesData) {
                                       try {
                                         let variacoes = variacoesData;
+
                                         if (typeof variacoes === 'string') {
                                           variacoes = JSON.parse(variacoes);
                                         }
-                                        if (Array.isArray(variacoes)) {
-                                          console.log('Found variations:', variacoes);
-                                          return `${variacoes.length} opções`;
+
+                                        if (Array.isArray(variacoes) && variacoes.length > 0) {
+                                          return <ColorVariationSelector
+                                            product={product}
+                                            variacoes={variacoes}
+                                            onSelect={handleColorVariationSelect}
+                                            isViewOnly={isViewOnly}
+                                          />;
                                         }
                                       } catch (error) {
-                                        console.error('Error parsing variations:', error);
-                                        return '0 opções';
+                                        return (
+                                          <div className="text-xs text-gray-500 text-center py-1">
+                                            Erro ao carregar variações
+                                          </div>
+                                        );
                                       }
                                     }
-                                    console.log('No variations found');
-                                    return '0 opções';
+
+                                    return null;
                                   })()}
-                                </span>
-                              </div>
-                              
-                              {/* Lista de Variações com Checkboxes - Com scroll */}
-                              <div className="space-y-1 max-h-32 overflow-y-auto">
-                                {(() => {
-                                  const productData = product.originalData?.ecologic_products_site || product.originalData || product;
-                                  const variacoesData = product.variacoes || productData?.variacoes || product.originalData?.variacoes;
-                                  
-                                  if (variacoesData) {
-                                    try {
-                                      let variacoes = variacoesData;
-                                      
-                                      if (typeof variacoes === 'string') {
-                                        variacoes = JSON.parse(variacoes);
-                                      }
-                                      
-                                      if (Array.isArray(variacoes) && variacoes.length > 0) {
-                                        return <ColorVariationSelector 
-                                          product={product} 
-                                          variacoes={variacoes} 
-                                          onSelect={handleColorVariationSelect}
-                                          isViewOnly={isViewOnly}
-                                        />;
-                                      }
-                                    } catch (error) {
-                                      return (
-                                        <div className="text-xs text-gray-500 text-center py-1">
-                                          Erro ao carregar variações
-                                        </div>
-                                      );
-                                    }
-                                  }
-                                  
-                                  return null;
-                                })()}
-                              </div>
-                              
-                              {/* Resumo das Seleções */}
-                              {product.selectedVariations && product.selectedVariations.length > 0 && (
-                                <div className="mt-2 pt-1 border-t border-gray-100">
-                                  <p className="text-xs text-gray-600">
-                                    <span className="font-medium">Selecionadas:</span> {product.selectedVariations.join(', ')}
-                                  </p>
                                 </div>
-                              )}
+
+                                {/* Resumo das Seleções */}
+                                {product.selectedVariations && product.selectedVariations.length > 0 && (
+                                  <div className="mt-2 pt-1 border-t border-gray-100">
+                                    <p className="text-xs text-gray-600">
+                                      <span className="font-medium">Selecionadas:</span> {product.selectedVariations.join(', ')}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Personalização removida */}
                             </div>
-                            
-                            {/* Personalização removida */}
-                          </div>
-                        </td>
-                        
-                        {/* Coluna Informações - Campo completo do produto */}
-                        <td className="px-2 py-3" style={{ width: '200px', minWidth: '200px' }}>
-                          <div className="space-y-1 p-1 border border-gray-200 rounded-lg bg-gray-50">
-                            {/* Título e Descrição Combinados */}
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Título e Descrição
-                              </label>
-                              <RichTextEditor
-                                content={`${product.titulo || product.name || ''}<br>${(product.descricao || product.description || '').replace(/\n/g, '<br>')}`}
-                                onChange={(content) => {
-                                  // Extrair título e descrição do conteúdo HTML
-                                  const tempDiv = document.createElement('div');
-                                  tempDiv.innerHTML = content;
-                                  const textContent = tempDiv.textContent || tempDiv.innerText || '';
-                                  const lines = textContent.split('\n');
-                                  const titulo = lines[0] || '';
-                                  const descricao = lines.slice(1).join('\n') || '';
-                                  
-                                  const updatedProducts = [...selectedProducts];
-                                  
-                                  if (product.originalIndexes && product.originalIndexes.length > 0) {
-                                    product.originalIndexes.forEach((originalIndex: number) => {
-                                      if (updatedProducts[originalIndex]) {
+                          </td>
+
+                          {/* Coluna Informações - Campo completo do produto */}
+                          <td className="px-2 py-3" style={{ width: '200px', minWidth: '200px' }}>
+                            <div className="space-y-1 p-1 border border-gray-200 rounded-lg bg-gray-50">
+                              {/* Título e Descrição Combinados */}
+                              <div>
+                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                  Título e Descrição
+                                </label>
+                                <RichTextEditor
+                                  content={`${product.titulo || product.name || ''}<br>${(product.descricao || product.description || '').replace(/\n/g, '<br>')}`}
+                                  onChange={(content) => {
+                                    // Extrair título e descrição do conteúdo HTML
+                                    const tempDiv = document.createElement('div');
+                                    tempDiv.innerHTML = content;
+                                    const textContent = tempDiv.textContent || tempDiv.innerText || '';
+                                    const lines = textContent.split('\n');
+                                    const titulo = lines[0] || '';
+                                    const descricao = lines.slice(1).join('\n') || '';
+
+                                    const updatedProducts = [...selectedProducts];
+
+                                    if (product.originalIndexes && product.originalIndexes.length > 0) {
+                                      product.originalIndexes.forEach((originalIndex: number) => {
+                                        if (updatedProducts[originalIndex]) {
+                                          updatedProducts[originalIndex].titulo = titulo;
+                                          updatedProducts[originalIndex].descricao = descricao;
+                                        }
+                                      });
+                                    } else {
+                                      const originalIndex = selectedProducts.findIndex(p => p.id === product.id);
+                                      if (originalIndex !== -1) {
                                         updatedProducts[originalIndex].titulo = titulo;
                                         updatedProducts[originalIndex].descricao = descricao;
                                       }
+                                    }
+
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  placeholder="Digite o título e descrição do produto"
+                                  disabled={isViewOnly}
+                                  className="min-h-[60px]"
+                                />
+                              </div>
+
+                              {/* Espaço para informações adicionais removido */}
+                            </div>
+                          </td>
+
+
+
+                          {/* Coluna Quantidade com 3 campos e rótulos */}
+                          <td className="px-2 py-3" style={{ width: '70px', minWidth: '70px' }}>
+                            <div className="grid grid-rows-3 gap-1 items-center">
+                              {/* Primeiro campo de quantidade com rótulo lateral */}
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={product.quantity1 || product.quantity || ''}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const newValue = parseInt(e.target.value) || 0;
+
+                                    if (product.originalIndexes && product.originalIndexes.length > 0) {
+                                      // Para produtos consolidados, atualizar apenas o primeiro produto original
+                                      const firstOriginalIndex = product.originalIndexes[0];
+                                      if (updatedProducts[firstOriginalIndex]) {
+                                        updatedProducts[firstOriginalIndex].quantity = newValue;
+                                        updatedProducts[firstOriginalIndex].quantity1 = newValue;
+                                        updatedProducts[firstOriginalIndex].quantidade1 = newValue;
+                                        updatedProducts[firstOriginalIndex].valor_total = newValue * (updatedProducts[firstOriginalIndex].price || 0);
+                                        // Recalcular fator1 se uma tabela estiver selecionada
+                                        if (updatedProducts[firstOriginalIndex].tabelaFator1) {
+                                          updatedProducts[firstOriginalIndex].fator1 = obterFatorPorQuantidade(updatedProducts[firstOriginalIndex].tabelaFator1, newValue);
+                                          // Atualizar o fator principal com base no fator1 (usando quantidade 01 como referência)
+                                          updatedProducts[firstOriginalIndex].fator = obterFatorPorQuantidade(updatedProducts[firstOriginalIndex].tabelaFator1, newValue);
+                                        }
+                                        // Personalizações removidas
+                                      }
+                                    } else {
+                                      // Produto único, usar índice consolidado
+                                      const originalIndex = selectedProducts.findIndex(p => p.id === product.id);
+                                      if (originalIndex !== -1) {
+                                        updatedProducts[originalIndex].quantity = newValue;
+                                        updatedProducts[originalIndex].quantity1 = newValue;
+                                        updatedProducts[originalIndex].quantidade1 = newValue;
+                                        updatedProducts[originalIndex].valor_total = newValue * (updatedProducts[originalIndex].price || 0);
+                                        // Recalcular fator1 se uma tabela estiver selecionada
+                                        if (updatedProducts[originalIndex].tabelaFator1) {
+                                          updatedProducts[originalIndex].fator1 = obterFatorPorQuantidade(updatedProducts[originalIndex].tabelaFator1, newValue);
+                                          // Atualizar o fator principal com base no fator1 (usando quantidade 01 como referência)
+                                          updatedProducts[originalIndex].fator = obterFatorPorQuantidade(updatedProducts[originalIndex].tabelaFator1, newValue);
+                                        }
+                                        // Personalizações removidas
+                                      }
+                                    }
+
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  placeholder="0"
+                                  min="0"
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs text-center border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                />
+                              </div>
+
+                              {/* Segundo campo de quantidade com rótulo lateral */}
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={product.quantity2 || ''}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const newValue = parseInt(e.target.value) || 0;
+
+                                    // Atualizar todos os produtos com o mesmo ID
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        updatedProducts[index] = {
+                                          ...updatedProducts[index],
+                                          quantity2: newValue,
+                                          quantidade2: newValue,
+                                          // Recalcular fator2 se uma tabela estiver selecionada
+                                          fator2: updatedProducts[index].tabelaFator2 ?
+                                            obterFatorPorQuantidade(updatedProducts[index].tabelaFator2, newValue) :
+                                            updatedProducts[index].fator2
+                                        };
+                                      }
                                     });
+
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  placeholder="0"
+                                  min="0"
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs text-center border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                />
+                              </div>
+
+                              {/* Terceiro campo de quantidade com rótulo lateral */}
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  value={product.quantity3 || ''}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const newValue = parseInt(e.target.value) || 0;
+
+                                    // Atualizar todos os produtos com o mesmo ID
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        updatedProducts[index] = {
+                                          ...updatedProducts[index],
+                                          quantity3: newValue,
+                                          quantidade3: newValue,
+                                          // Recalcular fator3 se uma tabela estiver selecionada
+                                          fator3: updatedProducts[index].tabelaFator3 ?
+                                            obterFatorPorQuantidade(updatedProducts[index].tabelaFator3, newValue) :
+                                            updatedProducts[index].fator3
+                                        };
+                                      }
+                                    });
+
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  placeholder="0"
+                                  min="0"
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs text-center border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                />
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Coluna Custo Unit com 3 campos */}
+                          <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
+                            <div className="grid grid-rows-3 gap-1 items-center">
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.custoUnit1 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const newValue = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(newValue) || newValue < 0) {
+                                      toast.error('Informe um valor numérico válido para Custo Unit');
+                                      return;
+                                    }
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        updatedProducts[index] = {
+                                          ...updatedProducts[index],
+                                          custoUnit1: newValue
+                                        };
+                                      }
+                                    });
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                />
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.custoUnit2 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const newValue = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(newValue) || newValue < 0) {
+                                      toast.error('Informe um valor numérico válido para Custo Unit');
+                                      return;
+                                    }
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        updatedProducts[index] = {
+                                          ...updatedProducts[index],
+                                          custoUnit2: newValue
+                                        };
+                                      }
+                                    });
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                />
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.custoUnit3 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const newValue = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(newValue) || newValue < 0) {
+                                      toast.error('Informe um valor numérico válido para Custo Unit');
+                                      return;
+                                    }
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        updatedProducts[index] = {
+                                          ...updatedProducts[index],
+                                          custoUnit3: newValue
+                                        };
+                                      }
+                                    });
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                />
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Coluna Person com 3 campos */}
+                          <td className="px-2 py-3" style={{ width: '120px', minWidth: '120px' }}>
+                            <div className="grid grid-rows-3 gap-1 items-center">
+                              <input
+                                type="text"
+                                value={formatCurrencyRightToLeft(String((product.person1 ?? 0) * 100))}
+                                onChange={(e) => {
+                                  const updated = [...selectedProducts];
+                                  const val = parseCurrencyRightToLeft(e.target.value);
+                                  if (isNaN(val) || val < 0) return;
+                                  updated.forEach((p, idx) => {
+                                    if (p.id === product.id) {
+                                      updated[idx] = { ...updated[idx], person1: val };
+                                    }
+                                  });
+                                  setSelectedProducts(updated);
+                                }}
+                                onInput={(e) => {
+                                  const target = e.target as HTMLInputElement;
+                                  target.value = formatCurrencyRightToLeft(target.value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9.,]*"
+                                placeholder="0,00"
+                                disabled={isViewOnly}
+                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
+                              />
+                              <input
+                                type="text"
+                                value={formatCurrencyRightToLeft(String((product.person2 ?? 0) * 100))}
+                                onChange={(e) => {
+                                  const updated = [...selectedProducts];
+                                  const val = parseCurrencyRightToLeft(e.target.value);
+                                  if (isNaN(val) || val < 0) return;
+                                  updated.forEach((p, idx) => {
+                                    if (p.id === product.id) {
+                                      updated[idx] = { ...updated[idx], person2: val };
+                                    }
+                                  });
+                                  setSelectedProducts(updated);
+                                }}
+                                onInput={(e) => {
+                                  const target = e.target as HTMLInputElement;
+                                  target.value = formatCurrencyRightToLeft(target.value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9.,]*"
+                                placeholder="0,00"
+                                disabled={isViewOnly}
+                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
+                              />
+                              <input
+                                type="text"
+                                value={formatCurrencyRightToLeft(String((product.person3 ?? 0) * 100))}
+                                onChange={(e) => {
+                                  const updated = [...selectedProducts];
+                                  const val = parseCurrencyRightToLeft(e.target.value);
+                                  if (isNaN(val) || val < 0) return;
+                                  updated.forEach((p, idx) => {
+                                    if (p.id === product.id) {
+                                      updated[idx] = { ...updated[idx], person3: val };
+                                    }
+                                  });
+                                  setSelectedProducts(updated);
+                                }}
+                                onInput={(e) => {
+                                  const target = e.target as HTMLInputElement;
+                                  target.value = formatCurrencyRightToLeft(target.value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9.,]*"
+                                placeholder="0,00"
+                                disabled={isViewOnly}
+                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
+                              />
+                            </div>
+                          </td>
+
+                          {/* Coluna Layout com 3 campos */}
+                          <td className="px-2 py-3" style={{ width: '120px', minWidth: '120px' }}>
+                            <div className="grid grid-rows-3 gap-1 items-center">
+                              <input
+                                type="text"
+                                value={formatCurrencyRightToLeft(String((product.layout1 ?? 0) * 100))}
+                                onChange={(e) => {
+                                  const updated = [...selectedProducts];
+                                  const val = parseCurrencyRightToLeft(e.target.value);
+                                  if (isNaN(val) || val < 0) return;
+                                  updated.forEach((p, idx) => {
+                                    if (p.id === product.id) {
+                                      updated[idx] = { ...updated[idx], layout1: val };
+                                    }
+                                  });
+                                  setSelectedProducts(updated);
+                                }}
+                                onInput={(e) => {
+                                  const target = e.target as HTMLInputElement;
+                                  target.value = formatCurrencyRightToLeft(target.value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9.,]*"
+                                placeholder="0,00"
+                                disabled={isViewOnly}
+                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
+                              />
+                              <input
+                                type="text"
+                                value={formatCurrencyRightToLeft(String((product.layout2 ?? 0) * 100))}
+                                onChange={(e) => {
+                                  const updated = [...selectedProducts];
+                                  const val = parseCurrencyRightToLeft(e.target.value);
+                                  if (isNaN(val) || val < 0) return;
+                                  updated.forEach((p, idx) => {
+                                    if (p.id === product.id) {
+                                      updated[idx] = { ...updated[idx], layout2: val };
+                                    }
+                                  });
+                                  setSelectedProducts(updated);
+                                }}
+                                onInput={(e) => {
+                                  const target = e.target as HTMLInputElement;
+                                  target.value = formatCurrencyRightToLeft(target.value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9.,]*"
+                                placeholder="0,00"
+                                disabled={isViewOnly}
+                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
+                              />
+                              <input
+                                type="text"
+                                value={formatCurrencyRightToLeft(String((product.layout3 ?? 0) * 100))}
+                                onChange={(e) => {
+                                  const updated = [...selectedProducts];
+                                  const val = parseCurrencyRightToLeft(e.target.value);
+                                  if (isNaN(val) || val < 0) return;
+                                  updated.forEach((p, idx) => {
+                                    if (p.id === product.id) {
+                                      updated[idx] = { ...updated[idx], layout3: val };
+                                    }
+                                  });
+                                  setSelectedProducts(updated);
+                                }}
+                                onInput={(e) => {
+                                  const target = e.target as HTMLInputElement;
+                                  target.value = formatCurrencyRightToLeft(target.value);
+                                }}
+                                inputMode="numeric"
+                                pattern="[0-9.,]*"
+                                placeholder="0,00"
+                                disabled={isViewOnly}
+                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
+                              />
+                            </div>
+                          </td>
+
+                          {/* Coluna Frete Fornecedor com 3 campos */}
+                          <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
+                            <div className="grid grid-rows-3 gap-1 items-center">
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.freteFornecedor1 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updated = [...selectedProducts];
+                                    const val = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(val) || val < 0) {
+                                      toast.error('Informe um valor numérico válido para Frete Forn');
+                                      return;
+                                    }
+                                    updated.forEach((p, idx) => {
+                                      if (p.id === product.id) {
+                                        updated[idx] = { ...updated[idx], freteFornecedor1: val };
+                                      }
+                                    });
+                                    setSelectedProducts(updated);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
+                                />
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.freteFornecedor2 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updated = [...selectedProducts];
+                                    const val = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(val) || val < 0) {
+                                      toast.error('Informe um valor numérico válido para Frete Forn');
+                                      return;
+                                    }
+                                    updated.forEach((p, idx) => {
+                                      if (p.id === product.id) {
+                                        updated[idx] = { ...updated[idx], freteFornecedor2: val };
+                                      }
+                                    });
+                                    setSelectedProducts(updated);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
+                                />
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.freteFornecedor3 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updated = [...selectedProducts];
+                                    const val = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(val) || val < 0) {
+                                      toast.error('Informe um valor numérico válido para Frete Forn');
+                                      return;
+                                    }
+                                    updated.forEach((p, idx) => {
+                                      if (p.id === product.id) {
+                                        updated[idx] = { ...updated[idx], freteFornecedor3: val };
+                                      }
+                                    });
+                                    setSelectedProducts(updated);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
+                                />
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Coluna Frete Cliente com 3 campos */}
+                          <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
+                            <div className="grid grid-rows-3 gap-1 items-center">
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.freteCliente1 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updated = [...selectedProducts];
+                                    const val = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(val) || val < 0) {
+                                      toast.error('Informe um valor numérico válido para Frete Cliente');
+                                      return;
+                                    }
+                                    updated.forEach((p, idx) => {
+                                      if (p.id === product.id) {
+                                        updated[idx] = { ...updated[idx], freteCliente1: val };
+                                      }
+                                    });
+                                    setSelectedProducts(updated);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
+                                />
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.freteCliente2 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updated = [...selectedProducts];
+                                    const val = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(val) || val < 0) {
+                                      toast.error('Informe um valor numérico válido para Frete Cliente');
+                                      return;
+                                    }
+                                    updated.forEach((p, idx) => {
+                                      if (p.id === product.id) {
+                                        updated[idx] = { ...updated[idx], freteCliente2: val };
+                                      }
+                                    });
+                                    setSelectedProducts(updated);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
+                                />
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={formatCurrencyRightToLeft(String((product.freteCliente3 ?? 0) * 100))}
+                                  onChange={(e) => {
+                                    const updated = [...selectedProducts];
+                                    const val = parseCurrencyRightToLeft(e.target.value);
+                                    if (isNaN(val) || val < 0) {
+                                      toast.error('Informe um valor numérico válido para Frete Cliente');
+                                      return;
+                                    }
+                                    updated.forEach((p, idx) => {
+                                      if (p.id === product.id) {
+                                        updated[idx] = { ...updated[idx], freteCliente3: val };
+                                      }
+                                    });
+                                    setSelectedProducts(updated);
+                                  }}
+                                  onInput={(e) => {
+                                    const target = e.target as HTMLInputElement;
+                                    target.value = formatCurrencyRightToLeft(target.value);
+                                  }}
+                                  inputMode="numeric"
+                                  pattern="[0-9.,]*"
+                                  placeholder="0,00"
+                                  className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
+                                />
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Coluna CUSTO calculada */}
+                          <td className="px-2 py-3" style={{ width: '90px', minWidth: '90px' }}>
+                            <div className="grid grid-rows-3 gap-1">
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency(custoCalculado1)}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency(custoCalculado2)}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency(custoCalculado3)}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* inputs de preço unit movidos para a coluna Fator */}
+
+                          {/* coluna removida: Preço Unitário (calculado) */}
+
+                          {/* Coluna Fator com 3 campos (alinhada sob cabeçalho Fator) e inputs de preço unit inseridos */}
+                          <td className="px-2 py-3" style={{ width: '70px', minWidth: '70px' }}>
+                            <div className="grid grid-rows-3 gap-1 items-center">
+                              <div className="flex items-center gap-1">
+                                <select
+                                  value={product.tabelaFator1 || ''}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const nomeTabela = e.target.value;
+                                    const quantidade = (product.quantity ?? product.quantity1 ?? product.quantidade1 ?? 0);
+                                    const fatorCalculado = nomeTabela ? obterFatorPorQuantidade(nomeTabela, quantidade) : 1;
+
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        // Atualizar fator
+                                        const updatedProduct = {
+                                          ...updatedProducts[index],
+                                          tabelaFator1: nomeTabela,
+                                          fator1: fatorCalculado,
+                                          fator: fatorCalculado // Atualizar fator principal também
+                                        };
+
+                                        // Forçar recálculo de preço se necessário (opcional, pois é calculado no render)
+                                        updatedProducts[index] = updatedProduct;
+                                      }
+                                    });
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                >
+                                  <option value="">Selecione</option>
+                                  {tabelasFator.map((tabela) => (
+                                    <option key={tabela.nome_tabela} value={tabela.nome_tabela}>
+                                      Fator {tabela.nome_tabela}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <select
+                                  value={product.tabelaFator2 || ''}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const nomeTabela = e.target.value;
+                                    const quantidade = (product.quantity2 ?? product.quantidade2 ?? 0);
+                                    const fatorCalculado = nomeTabela ? obterFatorPorQuantidade(nomeTabela, quantidade) : 1;
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        updatedProducts[index] = {
+                                          ...updatedProducts[index],
+                                          tabelaFator2: nomeTabela,
+                                          fator2: fatorCalculado
+                                        };
+                                      }
+                                    });
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                >
+                                  <option value="">Selecione</option>
+                                  {tabelasFator.map((tabela) => (
+                                    <option key={tabela.nome_tabela} value={tabela.nome_tabela}>
+                                      Fator {tabela.nome_tabela}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <select
+                                  value={product.tabelaFator3 || ''}
+                                  onChange={(e) => {
+                                    const updatedProducts = [...selectedProducts];
+                                    const nomeTabela = e.target.value;
+                                    const quantidade = (product.quantity3 ?? product.quantidade3 ?? 0);
+                                    const fatorCalculado = nomeTabela ? obterFatorPorQuantidade(nomeTabela, quantidade) : 1;
+                                    updatedProducts.forEach((p, index) => {
+                                      if (p.id === product.id) {
+                                        updatedProducts[index] = {
+                                          ...updatedProducts[index],
+                                          tabelaFator3: nomeTabela,
+                                          fator3: fatorCalculado
+                                        };
+                                      }
+                                    });
+                                    setSelectedProducts(updatedProducts);
+                                  }}
+                                  disabled={isViewOnly}
+                                  className={`flex-1 px-1 h-7 text-xs border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${isViewOnly
+                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
+                                    }`}
+                                >
+                                  <option value="">Selecione</option>
+                                  {tabelasFator.map((tabela) => (
+                                    <option key={tabela.nome_tabela} value={tabela.nome_tabela}>
+                                      Fator {tabela.nome_tabela}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* coluna removida: PREÇO UNIT (calculado) */}
+
+                          {/* coluna removida: Fator (ao lado do Sub-total) */}
+
+                          {/* Coluna R$ Sub-Total com 3 campos e rótulos */}
+                          <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
+                            <div className="grid grid-rows-3 gap-1">
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency((quantidade1 > 0) ? (subtotalCalculado1 / quantidade1) : 0)}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency((quantidade2 > 0) ? (subtotalCalculado2 / quantidade2) : 0)}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency(((product.quantity3 || 0) > 0) ? (subtotalCalculado3 / (product.quantity3 || 0)) : 0)}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="px-2 py-3" style={{ width: '90px', minWidth: '90px' }}>
+                            <div className="grid grid-rows-3 gap-1">
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs font-medium text-gray-900 text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency(subtotalCalculado1)}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs font-medium text-gray-900 text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency(subtotalCalculado2)}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <div className="flex-1 text-xs font-medium text-gray-900 text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
+                                  {formatSubtotalCurrency(subtotalCalculado3)}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Coluna Ações */}
+                          <td className="px-1 py-3 text-center text-sm font-medium" style={{ width: '60px', minWidth: '60px' }}>
+                            {!isViewOnly && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (product.originalIndexes) {
+                                    // Para produtos consolidados, remover todos os produtos originais
+                                    const updatedProducts = selectedProducts.filter((_, idx) =>
+                                      !product.originalIndexes.includes(idx)
+                                    );
+                                    setSelectedProducts(updatedProducts);
                                   } else {
+                                    // Para produto único, usar a função original
                                     const originalIndex = selectedProducts.findIndex(p => p.id === product.id);
                                     if (originalIndex !== -1) {
-                                      updatedProducts[originalIndex].titulo = titulo;
-                                      updatedProducts[originalIndex].descricao = descricao;
+                                      removeSelectedProduct(originalIndex);
                                     }
                                   }
-                                  
-                                  setSelectedProducts(updatedProducts);
                                 }}
-                                placeholder="Digite o título e descrição do produto"
-                                disabled={isViewOnly}
-                                className="min-h-[60px]"
-                              />
-                            </div>
-
-                            {/* Espaço para informações adicionais removido */}
-                          </div>
-                        </td>
-                        
-
-                        
-                        {/* Coluna Quantidade com 3 campos e rótulos */}
-                        <td className="px-2 py-3" style={{ width: '70px', minWidth: '70px' }}>
-                          <div className="grid grid-rows-3 gap-1 items-center">
-                            {/* Primeiro campo de quantidade com rótulo lateral */}
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="number"
-                                value={product.quantity1 || product.quantity || ''}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const newValue = parseInt(e.target.value) || 0;
-                                  
-                                  if (product.originalIndexes && product.originalIndexes.length > 0) {
-                                    // Para produtos consolidados, atualizar apenas o primeiro produto original
-                                    const firstOriginalIndex = product.originalIndexes[0];
-                                    if (updatedProducts[firstOriginalIndex]) {
-                                      updatedProducts[firstOriginalIndex].quantity = newValue;
-                                      updatedProducts[firstOriginalIndex].quantity1 = newValue;
-                                      updatedProducts[firstOriginalIndex].quantidade1 = newValue;
-                                      updatedProducts[firstOriginalIndex].valor_total = newValue * (updatedProducts[firstOriginalIndex].price || 0);
-                                      // Recalcular fator1 se uma tabela estiver selecionada
-                                  if (updatedProducts[firstOriginalIndex].tabelaFator1) {
-                                        updatedProducts[firstOriginalIndex].fator1 = obterFatorPorQuantidade(updatedProducts[firstOriginalIndex].tabelaFator1, newValue);
-                                        // Atualizar o fator principal com base no fator1 (usando quantidade 01 como referência)
-                                        updatedProducts[firstOriginalIndex].fator = obterFatorPorQuantidade(updatedProducts[firstOriginalIndex].tabelaFator1, newValue);
-                                      }
-                                      // Personalizações removidas
-                                    }
-                                  } else {
-                                    // Produto único, usar índice consolidado
-                                    const originalIndex = selectedProducts.findIndex(p => p.id === product.id);
-                                    if (originalIndex !== -1) {
-                                      updatedProducts[originalIndex].quantity = newValue;
-                                      updatedProducts[originalIndex].quantity1 = newValue;
-                                      updatedProducts[originalIndex].quantidade1 = newValue;
-                                      updatedProducts[originalIndex].valor_total = newValue * (updatedProducts[originalIndex].price || 0);
-                                      // Recalcular fator1 se uma tabela estiver selecionada
-                                      if (updatedProducts[originalIndex].tabelaFator1) {
-                                        updatedProducts[originalIndex].fator1 = obterFatorPorQuantidade(updatedProducts[originalIndex].tabelaFator1, newValue);
-                                        // Atualizar o fator principal com base no fator1 (usando quantidade 01 como referência)
-                                        updatedProducts[originalIndex].fator = obterFatorPorQuantidade(updatedProducts[originalIndex].tabelaFator1, newValue);
-                                      }
-                                      // Personalizações removidas
-                                    }
-                                  }
-                                  
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                placeholder="0"
-                                min="0"
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs text-center border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              />
-                            </div>
-                            
-                            {/* Segundo campo de quantidade com rótulo lateral */}
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="number"
-                                value={product.quantity2 || ''}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const newValue = parseInt(e.target.value) || 0;
-
-                                  // Atualizar todos os produtos com o mesmo ID
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      updatedProducts[index] = {
-                                        ...updatedProducts[index],
-                                        quantity2: newValue,
-                                        quantidade2: newValue,
-                                        // Recalcular fator2 se uma tabela estiver selecionada
-                                        fator2: updatedProducts[index].tabelaFator2 ? 
-                                          obterFatorPorQuantidade(updatedProducts[index].tabelaFator2, newValue) : 
-                                          updatedProducts[index].fator2
-                                      };
-                                    }
-                                  });
-
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                placeholder="0"
-                                min="0"
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs text-center border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              />
-                            </div>
-
-                            {/* Terceiro campo de quantidade com rótulo lateral */}
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="number"
-                                value={product.quantity3 || ''}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const newValue = parseInt(e.target.value) || 0;
-
-                                  // Atualizar todos os produtos com o mesmo ID
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      updatedProducts[index] = {
-                                        ...updatedProducts[index],
-                                        quantity3: newValue,
-                                        quantidade3: newValue,
-                                        // Recalcular fator3 se uma tabela estiver selecionada
-                                        fator3: updatedProducts[index].tabelaFator3 ? 
-                                          obterFatorPorQuantidade(updatedProducts[index].tabelaFator3, newValue) : 
-                                          updatedProducts[index].fator3
-                                      };
-                                    }
-                                  });
-
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                placeholder="0"
-                                min="0"
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs text-center border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        
-                        {/* Coluna Custo Unit com 3 campos */}
-                        <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
-                          <div className="grid grid-rows-3 gap-1 items-center">
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.custoUnit1 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const newValue = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(newValue) || newValue < 0) {
-                                    toast.error('Informe um valor numérico válido para Custo Unit');
-                                    return;
-                                  }
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      updatedProducts[index] = {
-                                        ...updatedProducts[index],
-                                        custoUnit1: newValue
-                                      };
-                                    }
-                                  });
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.custoUnit2 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const newValue = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(newValue) || newValue < 0) {
-                                    toast.error('Informe um valor numérico válido para Custo Unit');
-                                    return;
-                                  }
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      updatedProducts[index] = {
-                                        ...updatedProducts[index],
-                                        custoUnit2: newValue
-                                      };
-                                    }
-                                  });
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.custoUnit3 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const newValue = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(newValue) || newValue < 0) {
-                                    toast.error('Informe um valor numérico válido para Custo Unit');
-                                    return;
-                                  }
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      updatedProducts[index] = {
-                                        ...updatedProducts[index],
-                                        custoUnit3: newValue
-                                      };
-                                    }
-                                  });
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        
-                        {/* Coluna Person com 3 campos */}
-                        <td className="px-2 py-3" style={{ width: '120px', minWidth: '120px' }}>
-                          <div className="grid grid-rows-3 gap-1 items-center">
-                            <input
-                              type="text"
-                              value={formatCurrencyRightToLeft(String((product.person1 ?? 0) * 100))}
-                              onChange={(e) => {
-                                const updated = [...selectedProducts];
-                                const val = parseCurrencyRightToLeft(e.target.value);
-                                if (isNaN(val) || val < 0) return;
-                                updated.forEach((p, idx) => {
-                                  if (p.id === product.id) {
-                                    updated[idx] = { ...updated[idx], person1: val };
-                                  }
-                                });
-                                setSelectedProducts(updated);
-                              }}
-                              onInput={(e) => {
-                                const target = e.target as HTMLInputElement;
-                                target.value = formatCurrencyRightToLeft(target.value);
-                              }}
-                              inputMode="numeric"
-                              pattern="[0-9.,]*"
-                              placeholder="0,00"
-                              disabled={isViewOnly}
-                              className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
-                            />
-                            <input
-                              type="text"
-                              value={formatCurrencyRightToLeft(String((product.person2 ?? 0) * 100))}
-                              onChange={(e) => {
-                                const updated = [...selectedProducts];
-                                const val = parseCurrencyRightToLeft(e.target.value);
-                                if (isNaN(val) || val < 0) return;
-                                updated.forEach((p, idx) => {
-                                  if (p.id === product.id) {
-                                    updated[idx] = { ...updated[idx], person2: val };
-                                  }
-                                });
-                                setSelectedProducts(updated);
-                              }}
-                              onInput={(e) => {
-                                const target = e.target as HTMLInputElement;
-                                target.value = formatCurrencyRightToLeft(target.value);
-                              }}
-                              inputMode="numeric"
-                              pattern="[0-9.,]*"
-                              placeholder="0,00"
-                              disabled={isViewOnly}
-                              className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
-                            />
-                            <input
-                              type="text"
-                              value={formatCurrencyRightToLeft(String((product.person3 ?? 0) * 100))}
-                              onChange={(e) => {
-                                const updated = [...selectedProducts];
-                                const val = parseCurrencyRightToLeft(e.target.value);
-                                if (isNaN(val) || val < 0) return;
-                                updated.forEach((p, idx) => {
-                                  if (p.id === product.id) {
-                                    updated[idx] = { ...updated[idx], person3: val };
-                                  }
-                                });
-                                setSelectedProducts(updated);
-                              }}
-                              onInput={(e) => {
-                                const target = e.target as HTMLInputElement;
-                                target.value = formatCurrencyRightToLeft(target.value);
-                              }}
-                              inputMode="numeric"
-                              pattern="[0-9.,]*"
-                              placeholder="0,00"
-                              disabled={isViewOnly}
-                              className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
-                            />
-                          </div>
-                        </td>
-                        
-                        {/* Coluna Layout com 3 campos */}
-                        <td className="px-2 py-3" style={{ width: '120px', minWidth: '120px' }}>
-                          <div className="grid grid-rows-3 gap-1 items-center">
-                            <input
-                              type="text"
-                              value={formatCurrencyRightToLeft(String((product.layout1 ?? 0) * 100))}
-                              onChange={(e) => {
-                                const updated = [...selectedProducts];
-                                const val = parseCurrencyRightToLeft(e.target.value);
-                                if (isNaN(val) || val < 0) return;
-                                updated.forEach((p, idx) => {
-                                  if (p.id === product.id) {
-                                    updated[idx] = { ...updated[idx], layout1: val };
-                                  }
-                                });
-                                setSelectedProducts(updated);
-                              }}
-                              onInput={(e) => {
-                                const target = e.target as HTMLInputElement;
-                                target.value = formatCurrencyRightToLeft(target.value);
-                              }}
-                              inputMode="numeric"
-                              pattern="[0-9.,]*"
-                              placeholder="0,00"
-                              disabled={isViewOnly}
-                              className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
-                            />
-                            <input
-                              type="text"
-                              value={formatCurrencyRightToLeft(String((product.layout2 ?? 0) * 100))}
-                              onChange={(e) => {
-                                const updated = [...selectedProducts];
-                                const val = parseCurrencyRightToLeft(e.target.value);
-                                if (isNaN(val) || val < 0) return;
-                                updated.forEach((p, idx) => {
-                                  if (p.id === product.id) {
-                                    updated[idx] = { ...updated[idx], layout2: val };
-                                  }
-                                });
-                                setSelectedProducts(updated);
-                              }}
-                              onInput={(e) => {
-                                const target = e.target as HTMLInputElement;
-                                target.value = formatCurrencyRightToLeft(target.value);
-                              }}
-                              inputMode="numeric"
-                              pattern="[0-9.,]*"
-                              placeholder="0,00"
-                              disabled={isViewOnly}
-                              className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
-                            />
-                            <input
-                              type="text"
-                              value={formatCurrencyRightToLeft(String((product.layout3 ?? 0) * 100))}
-                              onChange={(e) => {
-                                const updated = [...selectedProducts];
-                                const val = parseCurrencyRightToLeft(e.target.value);
-                                if (isNaN(val) || val < 0) return;
-                                updated.forEach((p, idx) => {
-                                  if (p.id === product.id) {
-                                    updated[idx] = { ...updated[idx], layout3: val };
-                                  }
-                                });
-                                setSelectedProducts(updated);
-                              }}
-                              onInput={(e) => {
-                                const target = e.target as HTMLInputElement;
-                                target.value = formatCurrencyRightToLeft(target.value);
-                              }}
-                              inputMode="numeric"
-                              pattern="[0-9.,]*"
-                              placeholder="0,00"
-                              disabled={isViewOnly}
-                              className={`flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 ${isViewOnly ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''}`}
-                            />
-                          </div>
-                        </td>
-                        
-                        {/* Coluna Frete Fornecedor com 3 campos */}
-                        <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
-                          <div className="grid grid-rows-3 gap-1 items-center">
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.freteFornecedor1 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updated = [...selectedProducts];
-                                  const val = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(val) || val < 0) {
-                                    toast.error('Informe um valor numérico válido para Frete Forn');
-                                    return;
-                                  }
-                                  updated.forEach((p, idx) => {
-                                    if (p.id === product.id) {
-                                      updated[idx] = { ...updated[idx], freteFornecedor1: val };
-                                    }
-                                  });
-                                  setSelectedProducts(updated);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.freteFornecedor2 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updated = [...selectedProducts];
-                                  const val = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(val) || val < 0) {
-                                    toast.error('Informe um valor numérico válido para Frete Forn');
-                                    return;
-                                  }
-                                  updated.forEach((p, idx) => {
-                                    if (p.id === product.id) {
-                                      updated[idx] = { ...updated[idx], freteFornecedor2: val };
-                                    }
-                                  });
-                                  setSelectedProducts(updated);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.freteFornecedor3 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updated = [...selectedProducts];
-                                  const val = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(val) || val < 0) {
-                                    toast.error('Informe um valor numérico válido para Frete Forn');
-                                    return;
-                                  }
-                                  updated.forEach((p, idx) => {
-                                    if (p.id === product.id) {
-                                      updated[idx] = { ...updated[idx], freteFornecedor3: val };
-                                    }
-                                  });
-                                  setSelectedProducts(updated);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        
-                        {/* Coluna Frete Cliente com 3 campos */}
-                        <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
-                          <div className="grid grid-rows-3 gap-1 items-center">
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.freteCliente1 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updated = [...selectedProducts];
-                                  const val = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(val) || val < 0) {
-                                    toast.error('Informe um valor numérico válido para Frete Cliente');
-                                    return;
-                                  }
-                                  updated.forEach((p, idx) => {
-                                    if (p.id === product.id) {
-                                      updated[idx] = { ...updated[idx], freteCliente1: val };
-                                    }
-                                  });
-                                  setSelectedProducts(updated);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.freteCliente2 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updated = [...selectedProducts];
-                                  const val = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(val) || val < 0) {
-                                    toast.error('Informe um valor numérico válido para Frete Cliente');
-                                    return;
-                                  }
-                                  updated.forEach((p, idx) => {
-                                    if (p.id === product.id) {
-                                      updated[idx] = { ...updated[idx], freteCliente2: val };
-                                    }
-                                  });
-                                  setSelectedProducts(updated);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="text"
-                                value={formatCurrencyRightToLeft(String((product.freteCliente3 ?? 0) * 100))}
-                                onChange={(e) => {
-                                  const updated = [...selectedProducts];
-                                  const val = parseCurrencyRightToLeft(e.target.value);
-                                  if (isNaN(val) || val < 0) {
-                                    toast.error('Informe um valor numérico válido para Frete Cliente');
-                                    return;
-                                  }
-                                  updated.forEach((p, idx) => {
-                                    if (p.id === product.id) {
-                                      updated[idx] = { ...updated[idx], freteCliente3: val };
-                                    }
-                                  });
-                                  setSelectedProducts(updated);
-                                }}
-                                onInput={(e) => {
-                                  const target = e.target as HTMLInputElement;
-                                  target.value = formatCurrencyRightToLeft(target.value);
-                                }}
-                                inputMode="numeric"
-                                pattern="[0-9.,]*"
-                                placeholder="0,00"
-                                className="flex-1 px-1 h-7 text-xs text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 border-gray-300 hover:border-gray-400 focus:border-blue-500"
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        
-                        {/* Coluna CUSTO calculada */}
-                        <td className="px-2 py-3" style={{ width: '90px', minWidth: '90px' }}>
-                          <div className="grid grid-rows-3 gap-1">
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency(custoCalculado1)}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency(custoCalculado2)}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency(custoCalculado3)}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        
-                        {/* inputs de preço unit movidos para a coluna Fator */}
-                        
-                        {/* coluna removida: Preço Unitário (calculado) */}
-
-                        {/* Coluna Fator com 3 campos (alinhada sob cabeçalho Fator) e inputs de preço unit inseridos */}
-                        <td className="px-2 py-3" style={{ width: '70px', minWidth: '70px' }}>
-                          <div className="grid grid-rows-3 gap-1 items-center">
-                            <div className="flex items-center gap-1">
-                              <select
-                                value={product.tabelaFator1 || ''}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const nomeTabela = e.target.value;
-                                  const quantidade = (product.quantity ?? product.quantity1 ?? product.quantidade1 ?? 0);
-                                  const fatorCalculado = nomeTabela ? obterFatorPorQuantidade(nomeTabela, quantidade) : 1;
-                                  
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      // Atualizar fator
-                                      const updatedProduct = {
-                                        ...updatedProducts[index],
-                                        tabelaFator1: nomeTabela,
-                                        fator1: fatorCalculado,
-                                        fator: fatorCalculado // Atualizar fator principal também
-                                      };
-                                      
-                                      // Forçar recálculo de preço se necessário (opcional, pois é calculado no render)
-                                      updatedProducts[index] = updatedProduct;
-                                    }
-                                  });
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
+                                className="text-red-600 hover:text-red-900 p-1"
                               >
-                                <option value="">Selecione</option>
-                                {tabelasFator.map((tabela) => (
-                                  <option key={tabela.nome_tabela} value={tabela.nome_tabela}>
-                                    Fator {tabela.nome_tabela}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <select
-                                value={product.tabelaFator2 || ''}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const nomeTabela = e.target.value;
-                                  const quantidade = (product.quantity2 ?? product.quantidade2 ?? 0);
-                                  const fatorCalculado = nomeTabela ? obterFatorPorQuantidade(nomeTabela, quantidade) : 1;
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      updatedProducts[index] = {
-                                        ...updatedProducts[index],
-                                        tabelaFator2: nomeTabela,
-                                        fator2: fatorCalculado
-                                      };
-                                    }
-                                  });
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              >
-                                <option value="">Selecione</option>
-                                {tabelasFator.map((tabela) => (
-                                  <option key={tabela.nome_tabela} value={tabela.nome_tabela}>
-                                    Fator {tabela.nome_tabela}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <select
-                                value={product.tabelaFator3 || ''}
-                                onChange={(e) => {
-                                  const updatedProducts = [...selectedProducts];
-                                  const nomeTabela = e.target.value;
-                                  const quantidade = (product.quantity3 ?? product.quantidade3 ?? 0);
-                                  const fatorCalculado = nomeTabela ? obterFatorPorQuantidade(nomeTabela, quantidade) : 1;
-                                  updatedProducts.forEach((p, index) => {
-                                    if (p.id === product.id) {
-                                      updatedProducts[index] = {
-                                        ...updatedProducts[index],
-                                        tabelaFator3: nomeTabela,
-                                        fator3: fatorCalculado
-                                      };
-                                    }
-                                  });
-                                  setSelectedProducts(updatedProducts);
-                                }}
-                                disabled={isViewOnly}
-                                className={`flex-1 px-1 h-7 text-xs border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                                  isViewOnly 
-                                    ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed' 
-                                    : 'border-gray-300 hover:border-gray-400 focus:border-blue-500'
-                                }`}
-                              >
-                                <option value="">Selecione</option>
-                                {tabelasFator.map((tabela) => (
-                                  <option key={tabela.nome_tabela} value={tabela.nome_tabela}>
-                                    Fator {tabela.nome_tabela}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* coluna removida: PREÇO UNIT (calculado) */}
-                        
-                        {/* coluna removida: Fator (ao lado do Sub-total) */}
-                        
-                        {/* Coluna R$ Sub-Total com 3 campos e rótulos */}
-                        <td className="px-2 py-3" style={{ width: '80px', minWidth: '80px' }}>
-                          <div className="grid grid-rows-3 gap-1">
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency((quantidade1 > 0) ? (subtotalCalculado1 / quantidade1) : 0)}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency((quantidade2 > 0) ? (subtotalCalculado2 / quantidade2) : 0)}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency(((product.quantity3 || 0) > 0) ? (subtotalCalculado3 / (product.quantity3 || 0)) : 0)}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        
-                        <td className="px-2 py-3" style={{ width: '90px', minWidth: '90px' }}>
-                          <div className="grid grid-rows-3 gap-1">
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs font-medium text-gray-900 text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency(subtotalCalculado1)}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs font-medium text-gray-900 text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency(subtotalCalculado2)}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <div className="flex-1 text-xs font-medium text-gray-900 text-right px-1 h-7 bg-gray-50 rounded border flex items-center justify-end">
-                                {formatSubtotalCurrency(subtotalCalculado3)}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        
-                        {/* Coluna Ações */}
-                        <td className="px-1 py-3 text-center text-sm font-medium" style={{ width: '60px', minWidth: '60px' }}>
-                          {!isViewOnly && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (product.originalIndexes) {
-                                  // Para produtos consolidados, remover todos os produtos originais
-                                  const updatedProducts = selectedProducts.filter((_, idx) => 
-                                    !product.originalIndexes.includes(idx)
-                                  );
-                                  setSelectedProducts(updatedProducts);
-                                } else {
-                                  // Para produto único, usar a função original
-                                  const originalIndex = selectedProducts.findIndex(p => p.id === product.id);
-                                  if (originalIndex !== -1) {
-                                    removeSelectedProduct(originalIndex);
-                                  }
-                                }
-                              }}
-                              className="text-red-600 hover:text-red-900 p-1"
-                            >
-                              <TrashIcon className="h-3 w-3" />
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  });
-                })()}
+                                <TrashIcon className="h-3 w-3" />
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    });
+                  })()}
                   {selectedProducts.length === 0 && (
                     <tr>
                       <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
@@ -3936,7 +3966,7 @@ export default function OrcamentoForm() {
                   <option value="60 dias">60 dias</option>
                 </select>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Prazo de Entrega</label>
                 <select
@@ -3963,7 +3993,7 @@ export default function OrcamentoForm() {
                   <option value="4 dias úteis">4 dias úteis</option>
                 </select>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Forma de Pagamento</label>
                 <select
@@ -4028,7 +4058,7 @@ export default function OrcamentoForm() {
                   <option value="Pagamento 50% no pedido e 50% com prazo de até 10 dias após a entrega">Pagamento 50% no pedido e 50% com prazo de até 10 dias após a entrega</option>
                 </select>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Opção de Frete</label>
                 <select
@@ -4046,7 +4076,7 @@ export default function OrcamentoForm() {
                 </select>
               </div>
             </div>
-            
+
             <div className="mt-6">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Observações
@@ -4059,7 +4089,7 @@ export default function OrcamentoForm() {
                 className="min-h-[120px]"
               />
             </div>
-            
+
 
           </div>
         </div>
@@ -4081,7 +4111,7 @@ export default function OrcamentoForm() {
                   className="min-h-[100px]"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Local da Cobrança
@@ -4105,7 +4135,7 @@ export default function OrcamentoForm() {
           <div className="bg-white rounded-lg shadow-sm border no-print">
             <div className="p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Anexos da Proposta</h2>
-              
+
               {/* Upload de Anexos */}
               <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -4179,7 +4209,7 @@ export default function OrcamentoForm() {
                 onClick={async () => {
                   try {
                     setLoading(true);
-                    
+
                     // Primeiro, salvar o orçamento se necessário
                     let orcamentoId = id;
                     if (!isEditing) {
@@ -4190,12 +4220,12 @@ export default function OrcamentoForm() {
                       // Se está editando, atualizar o orçamento
                       await handleUpdate(new Event('submit') as any);
                     }
-                    
+
                     if (!orcamentoId) {
                       toast.error('Erro: ID do orçamento não encontrado');
                       return;
                     }
-                    
+
                     // Salvar informações detalhadas dos produtos antes de gerar o orçamento
                     if (selectedProducts && selectedProducts.length > 0) {
                       try {
@@ -4207,26 +4237,26 @@ export default function OrcamentoForm() {
                         return;
                       }
                     }
-                    
+
                     // Atualizar status do orçamento para "Gerado"
                     const { error: updateError } = await supabase
                       .from('solicitacao_orcamentos')
-                      .update({ 
+                      .update({
                         status: 'Orçamento Gerado'
                       })
                       .eq('solicitacao_id', orcamentoId);
-                    
+
                     if (updateError) {
                       console.error('Erro ao atualizar status do orçamento:', updateError);
                       toast.error('Erro ao gerar orçamento');
                       return;
                     }
-                    
+
                     toast.success('Orçamento gerado com sucesso!');
-                    
+
                     // Navegar para a visualização do orçamento
                     navigate(`/orcamentos/${orcamentoId}/detalhes`, { replace: true });
-                    
+
                   } catch (error) {
                     console.error('Erro ao gerar orçamento:', error);
                     toast.error('Erro ao gerar orçamento');
@@ -4242,7 +4272,7 @@ export default function OrcamentoForm() {
             </>
           )}
         </div>
-        
+
         {/* CSS específico para impressão */}
         <style jsx="true">{`
           @media print {
@@ -4496,7 +4526,7 @@ export default function OrcamentoForm() {
             }
           }
         `}</style>
-        
+
         {/* Mensagem de modo apenas visualização */}
         {isViewOnly && (
           <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 no-print">

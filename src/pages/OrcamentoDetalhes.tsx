@@ -83,7 +83,7 @@ const OrcamentoDetalhes: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
-  
+
   const [orcamento, setOrcamento] = useState<OrcamentoData | null>(null);
   const [cliente, setCliente] = useState<ClienteData | null>(null);
   const [produtos, setProdutos] = useState<ProdutoOrcamento[]>([]);
@@ -97,7 +97,7 @@ const OrcamentoDetalhes: React.FC = () => {
   const [emailLoading, setEmailLoading] = useState(false);
   const [tabelasFator, setTabelasFator] = useState<{ [key: string]: { quantidade_inicial: number; quantidade_final: number; fator: number }[] }>({});
   const [personalizacaoFatores, setPersonalizacaoFatores] = useState<{ [key: string]: { quantidade_inicial: number; quantidade_final: number; fator: number }[] }>({});
-  
+
 
 
   // Função para buscar dados do orçamento
@@ -150,7 +150,7 @@ const OrcamentoDetalhes: React.FC = () => {
   const fetchProdutosOrcamento = async (orcamentoId: string) => {
     try {
       console.log('Buscando produtos para orçamento ID:', orcamentoId);
-      
+
       const { data, error } = await supabase
         .from('products_solicitacao')
         .select(`
@@ -173,10 +173,10 @@ const OrcamentoDetalhes: React.FC = () => {
         console.error('Erro na query:', error);
         throw error;
       }
-      
+
       // Mapear os dados criando apenas uma entrada por produto
       const produtosMapeados: ProdutoOrcamento[] = [];
-      
+
       data?.forEach((item: any) => {
         // Criar apenas uma entrada por produto, preservando todas as quantidades
         produtosMapeados.push({
@@ -219,7 +219,7 @@ const OrcamentoDetalhes: React.FC = () => {
           tabelaFator3: item.tabelaFator3
         });
       });
-      
+
       return produtosMapeados;
     } catch (err) {
       console.error('Erro ao buscar produtos:', err);
@@ -251,7 +251,11 @@ const OrcamentoDetalhes: React.FC = () => {
     const linhas = personalizacaoFatores[nomeTabela];
     if (!linhas) return 1;
     const faixa = linhas.find(l => quantidade >= l.quantidade_inicial && quantidade <= l.quantidade_final);
-    return faixa ? faixa.fator : 1;
+    if (!faixa) return 1;
+    // Fórmula: Preço = Custo / (Fator - 1)
+    const fator = faixa.fator;
+    if (fator <= 1) return 1;
+    return 1 / (fator - 1);
   };
 
   // Função para buscar consultores disponíveis
@@ -290,7 +294,7 @@ const OrcamentoDetalhes: React.FC = () => {
 
       // Organizar por nome da tabela
       const tabelasMap: { [key: string]: { quantidade_inicial: number; quantidade_final: number; fator: number }[] } = {};
-      
+
       data?.forEach((item: any) => {
         if (!tabelasMap[item.nome_tabela]) {
           tabelasMap[item.nome_tabela] = [];
@@ -316,7 +320,7 @@ const OrcamentoDetalhes: React.FC = () => {
     }
 
     const fatores = tabelasFator[nomeTabela];
-    const fatorEncontrado = fatores.find(f => 
+    const fatorEncontrado = fatores.find(f =>
       quantidade >= f.quantidade_inicial && quantidade <= f.quantidade_final
     );
 
@@ -418,7 +422,7 @@ const OrcamentoDetalhes: React.FC = () => {
         const orcamentoData = await fetchOrcamentoData(id);
         // Orçamento carregado com sucesso
         setOrcamento(orcamentoData);
-        
+
         // Definir consultor selecionado se existir
         if (orcamentoData.consultor_id) {
           setConsultorSelecionado(orcamentoData.consultor_id);
@@ -484,18 +488,18 @@ const OrcamentoDetalhes: React.FC = () => {
   // Função robusta para normalizar cor_selecionada (trata tanto string quanto JSON)
   const normalizarCorSelecionada = (corSelecionada?: string): string => {
     console.log('🎨 Normalizando cor_selecionada:', corSelecionada);
-    
+
     if (!corSelecionada) {
       console.log('❌ Cor vazia ou undefined');
       return '';
     }
-    
+
     // Se for uma string JSON, fazer parse e extrair o nome da cor
     if (corSelecionada.startsWith('{') && corSelecionada.endsWith('}')) {
       try {
         const corObj = JSON.parse(corSelecionada);
         console.log('📦 Objeto cor parseado:', corObj);
-        
+
         // Priorizar campos na ordem: cor > nome > color
         const corNormalizada = corObj.cor || corObj.nome || corObj.color || '';
         console.log('✅ Cor normalizada do JSON:', corNormalizada);
@@ -506,7 +510,7 @@ const OrcamentoDetalhes: React.FC = () => {
         return corSelecionada;
       }
     }
-    
+
     // Se for string simples, retornar diretamente
     console.log('✅ Cor string simples:', corSelecionada);
     return corSelecionada;
@@ -565,7 +569,7 @@ const OrcamentoDetalhes: React.FC = () => {
     // PRIORIDADE 3: busca nas variações do produto usando a cor selecionada
     if (produto.variacoes && corParaUsar) {
       let variacoesData;
-      
+
       // Parse das variações se for string JSON
       if (typeof produto.variacoes === 'string') {
         try {
@@ -576,14 +580,14 @@ const OrcamentoDetalhes: React.FC = () => {
       } else if (Array.isArray(produto.variacoes)) {
         variacoesData = produto.variacoes;
       }
-      
+
       // Procurar pela variação correspondente à cor selecionada (case-insensitive)
       if (Array.isArray(variacoesData)) {
         const wanted = corParaUsar.toLowerCase();
-        const variacaoCorrespondente = variacoesData.find((v: any) => 
+        const variacaoCorrespondente = variacoesData.find((v: any) =>
           String(v?.cor || '').trim().toLowerCase() === wanted
         );
-        
+
         if (variacaoCorrespondente) {
           const imageUrl = variacaoCorrespondente.link_image || variacaoCorrespondente.imagem || '';
           if (imageUrl) {
@@ -623,14 +627,14 @@ const OrcamentoDetalhes: React.FC = () => {
       // Normalizar a cor para busca (lowercase e trim)
       const corNormalizadaParaBusca = corParaUsar.toLowerCase();
       const imagemCor = colorImageMap[corNormalizadaParaBusca];
-      
+
       console.log('🔍 Buscando cor no mapeamento:', {
         corOriginal: corParaUsar,
         corNormalizada: corNormalizadaParaBusca,
         imagemEncontrada: imagemCor,
         mapeamentoDisponivel: Object.keys(colorImageMap)
       });
-      
+
       if (imagemCor) {
         console.log('✅ Usando mapeamento estático para cor selecionada:', imagemCor);
         return imagemCor;
@@ -649,7 +653,7 @@ const OrcamentoDetalhes: React.FC = () => {
     const corFinal = corNormalizada || produto.color || 'sem-cor';
     const tituloNormalizado = produto.titulo?.trim() || 'sem-titulo';
     const codigoNormalizado = produto.codigo?.trim() || produto.produto_id || 'sem-codigo';
-    
+
     // Chave única: codigo-titulo-cor para garantir agrupamento correto
     return `${codigoNormalizado}-${tituloNormalizado}-${corFinal}`.toLowerCase();
   };
@@ -665,27 +669,27 @@ const OrcamentoDetalhes: React.FC = () => {
 
     // Gerar chave única padronizada
     const chaveUnica = gerarChaveAgrupamento(produto);
-    
+
     console.log('🔑 Chave gerada:', chaveUnica);
-    
+
     // Verificar se já existe um produto com a mesma chave
     const produtoExistente = acc.find(p => gerarChaveAgrupamento(p) === chaveUnica);
-    
+
     if (produtoExistente) {
       console.log('🔄 Produto duplicado encontrado, somando quantidades');
-      
+
       // Somar quantidades e valores se o produto já existe
       produtoExistente.quantidade += produto.quantidade || 0;
       produtoExistente.products_quantidade_01 = (produtoExistente.products_quantidade_01 || 0) + (produto.products_quantidade_01 || 0);
       produtoExistente.products_quantidade_02 = (produtoExistente.products_quantidade_02 || 0) + (produto.products_quantidade_02 || 0);
       produtoExistente.products_quantidade_03 = (produtoExistente.products_quantidade_03 || 0) + (produto.products_quantidade_03 || 0);
       produtoExistente.valor_total += produto.valor_total || 0;
-      
+
       // Manter os preços do primeiro produto encontrado
       produtoExistente.preco1 = produtoExistente.preco1 || produto.preco1;
       produtoExistente.preco2 = produtoExistente.preco2 || produto.preco2;
       produtoExistente.preco3 = produtoExistente.preco3 || produto.preco3;
-      
+
       // Manter a melhor informação de cor e imagem
       if (!produtoExistente.imagem_variacao && produto.imagem_variacao) {
         produtoExistente.imagem_variacao = produto.imagem_variacao;
@@ -695,29 +699,29 @@ const OrcamentoDetalhes: React.FC = () => {
       }
     } else {
       console.log('➕ Adicionando novo produto ao agrupamento');
-      
+
       // Adicionar novo produto
       acc.push({
         ...produto
       });
     }
-    
+
     return acc;
   }, []);
 
   // Função para consolidar quantidades em uma única linha por produto
   const consolidarQuantidades = (produto: ProdutoOrcamento) => {
     console.log('🔄 Consolidando quantidades para produto:', produto.titulo);
-    
+
     // Somar todas as quantidades não-zero
     const quantidade01 = produto.products_quantidade_01 || 0;
     const quantidade02 = produto.products_quantidade_02 || 0;
     const quantidade03 = produto.products_quantidade_03 || 0;
     const quantidadePadrao = produto.quantidade || 0;
-    
+
     // Calcular quantidade total consolidada
     const quantidadeTotal = quantidade01 + quantidade02 + quantidade03 + quantidadePadrao;
-    
+
     console.log('📊 Quantidades encontradas:', {
       quantidade01,
       quantidade02,
@@ -725,24 +729,24 @@ const OrcamentoDetalhes: React.FC = () => {
       quantidadePadrao,
       quantidadeTotal
     });
-    
+
     // Determinar o melhor preço (priorizar preco1, depois preco2, depois preco3, depois valor_unitario)
     let precoUnitario = produto.preco1 || produto.preco2 || produto.preco3 || produto.valor_unitario || 0;
-    
+
     // Se temos múltiplas quantidades com preços diferentes, usar uma média ponderada
     if (quantidade01 > 0 && quantidade02 > 0 && quantidade03 > 0) {
       const preco1 = produto.preco1 || 0;
       const preco2 = produto.preco2 || 0;
       const preco3 = produto.preco3 || 0;
-      
+
       if (preco1 > 0 || preco2 > 0 || preco3 > 0) {
         const valorTotal1 = quantidade01 * preco1;
         const valorTotal2 = quantidade02 * preco2;
         const valorTotal3 = quantidade03 * preco3;
         const valorTotalConsolidado = valorTotal1 + valorTotal2 + valorTotal3;
-        
+
         precoUnitario = quantidadeTotal > 0 ? valorTotalConsolidado / quantidadeTotal : precoUnitario;
-        
+
         console.log('💰 Usando média ponderada de preços:', {
           preco1, preco2, preco3,
           valorTotal1, valorTotal2, valorTotal3,
@@ -751,16 +755,16 @@ const OrcamentoDetalhes: React.FC = () => {
         });
       }
     }
-    
+
     // Calcular valor total consolidado
     const valorTotalConsolidado = quantidadeTotal * precoUnitario;
-    
+
     console.log('✅ Produto consolidado:', {
       quantidadeTotal,
       precoUnitario,
       valorTotalConsolidado
     });
-    
+
     return {
       quantidadeTotal,
       precoUnitario,
@@ -773,10 +777,10 @@ const OrcamentoDetalhes: React.FC = () => {
     // Normalizar cor_selecionada para garantir consistência
     const corNormalizada = normalizarCorSelecionada(produto.cor_selecionada);
     const corProduto = corNormalizada || produto.color || 'sem-cor';
-    
+
     // Consolidar quantidades e valores
     const { quantidadeTotal, precoUnitario, valorTotalConsolidado } = consolidarQuantidades(produto);
-    
+
     // Retornar produto consolidado
     return {
       ...produto,
@@ -803,12 +807,19 @@ const OrcamentoDetalhes: React.FC = () => {
         const linhas = tabelasFator[nome];
         if (!linhas) return 1;
         const faixa = linhas.find(l => (q || 0) >= l.quantidade_inicial && (q || 0) <= l.quantidade_final);
-        return faixa ? faixa.fator : 1;
+        if (!faixa) return 1;
+        // Fórmula: Preço = Custo / (Fator - 1)
+        const fator = faixa.fator;
+        if (fator <= 1) return 1;
+        return 1 / (fator - 1);
       };
       const fProduto = parseFloat(produto.fator as string);
-      const base1 = !isNaN(fProduto) && fProduto > 0 ? fProduto : obterBase(produto.tabelaFator1, qtds[0]);
-      const base2 = !isNaN(fProduto) && fProduto > 0 ? fProduto : obterBase(produto.tabelaFator2, qtds[1]);
-      const base3 = !isNaN(fProduto) && fProduto > 0 ? fProduto : obterBase(produto.tabelaFator3, qtds[2]);
+      // Fórmula: Multiplicador = 1 / (Fator - 1)
+      // Ex: Fator 1.5 -> Divisor 0.5 -> Mult 2x
+      const fMultiplicador = !isNaN(fProduto) && fProduto > 1 ? 1 / (fProduto - 1) : 1;
+      const base1 = !isNaN(fProduto) && fProduto > 0 ? fMultiplicador : obterBase(produto.tabelaFator1, qtds[0]);
+      const base2 = !isNaN(fProduto) && fProduto > 0 ? fMultiplicador : obterBase(produto.tabelaFator2, qtds[1]);
+      const base3 = !isNaN(fProduto) && fProduto > 0 ? fMultiplicador : obterBase(produto.tabelaFator3, qtds[2]);
       const p1 = qtds[0] * valores[0] * (base1 * (obterFatorPersonalizacao(produto.personalizacao, qtds[0]) || 1));
       const p2 = qtds[1] * valores[1] * (base2 * (obterFatorPersonalizacao(produto.personalizacao, qtds[1]) || 1));
       const p3 = qtds[2] * valores[2] * (base3 * (obterFatorPersonalizacao(produto.personalizacao, qtds[2]) || 1));
@@ -868,13 +879,16 @@ const OrcamentoDetalhes: React.FC = () => {
 
   const handleSendEmail = async (emailData: any) => {
     setEmailLoading(true);
-    
+
     try {
+      // Encontrar objeto do consultor selecionado para passar dados dinâmicos (nome, email, telefone)
+      const consultorObj = consultores.find(c => String(c.id) === String(consultorSelecionado));
+
       // Preparar dados para o template do email
       const emailTemplateData = {
         orcamento,
         cliente,
-        consultor: consultorSelecionado,
+        consultor: consultorObj, // Passando o objeto completo do consultor
         produtos: produtosParaExibir,
         customMessage: emailData.message
       };
@@ -907,7 +921,7 @@ const OrcamentoDetalhes: React.FC = () => {
           email: 'orcamentos@naturezabrindes.com.br'
         }
       });
-      
+
       toast.success(`Email enviado com sucesso para ${recipients.length} destinatário(s)!`);
       setEmailModalOpen(false);
     } catch (error: any) {
@@ -924,38 +938,38 @@ const OrcamentoDetalhes: React.FC = () => {
       <div className="min-h-screen bg-gray-50 p-6">
         {/* Botão Voltar - Posicionado no canto superior direito */}
         <div className="mb-6 flex items-center justify-between no-print">
-        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handlePrint}
+              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              <Printer size={20} />
+              Imprimir
+            </button>
+
+            <button
+              onClick={() => setEmailModalOpen(true)}
+              className="flex items-center gap-2 text-white px-4 py-2 rounded-lg transition-colors"
+              style={{ backgroundColor: '#2CB20B' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#25A009'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#2CB20B'}
+            >
+              <Send size={20} />
+              Enviar
+            </button>
+          </div>
+
           <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors"
           >
-            <Printer size={20} />
-            Imprimir
-          </button>
-          
-          <button
-            onClick={() => setEmailModalOpen(true)}
-            className="flex items-center gap-2 text-white px-4 py-2 rounded-lg transition-colors"
-                  style={{backgroundColor: '#2CB20B'}}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#25A009'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#2CB20B'}
-          >
-            <Send size={20} />
-            Enviar
+            <ArrowLeft size={20} />
+            Voltar
           </button>
         </div>
-        
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-2 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors"
-        >
-          <ArrowLeft size={20} />
-          Voltar
-        </button>
-      </div>
 
-      {/* Estilos para impressão */}
-      <style>{`
+        {/* Estilos para impressão */}
+        <style>{`
         @media print {
           .no-print {
             display: none !important;
@@ -1014,450 +1028,450 @@ const OrcamentoDetalhes: React.FC = () => {
 
         {/* Container Principal */}
         <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
-        {/* Cabeçalho da Empresa */}
-        <div className="bg-white p-8 text-center border-b">
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-12 h-12 flex items-center justify-center mr-3">
-              <img 
-                src="/favicon.webp" 
-                alt="Natureza Brindes Logo" 
-                className="w-12 h-12 object-contain"
-              />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold" style={{color: '#2CB20B'}}>Natureza Brindes</h1>
-              <p className="text-sm text-gray-600">Sua marca para todo mundo ver</p>
-            </div>
-          </div>
-          
-          <div className="text-gray-700 mb-4">
-            <p>Obrigado(a) por sua solicitação.</p>
-            <p>Estamos à sua disposição.</p>
-          </div>
-          
-          <div className="text-sm text-gray-500">
-            <p className="text-blue-500">Orçamento: #{orcamento.solicitacao_id}</p>
-            <p className="text-blue-400">Data: {formatDate(orcamento.created_at)}</p>
-          </div>
-        </div>
-
-
-
-        {/* Seção de Informações em Duas Colunas */}
-        <div className="p-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 print-two-columns">
-            {/* Aos cuidados de */}
-            <div>
-              <h3 className="font-bold text-gray-800 mb-3">Aos cuidados de</h3>
-              <div className="text-sm text-gray-600 space-y-1">
-                <p>Empresa: {cliente?.empresa || 'Não informado'}</p>
-                <p>CNPJ: {cliente?.cnpj || 'Não informado'}</p>
-                <p>Contato: {cliente?.nome || 'Não informado'}</p>
-                <p>Email: {cliente?.email || 'Não informado'}</p>
-                <p>Telefone: {cliente?.telefone || 'Não informado'}</p>
+          {/* Cabeçalho da Empresa */}
+          <div className="bg-white p-8 text-center border-b">
+            <div className="flex items-center justify-center mb-4">
+              <div className="w-12 h-12 flex items-center justify-center mr-3">
+                <img
+                  src="/favicon.webp"
+                  alt="Natureza Brindes Logo"
+                  className="w-12 h-12 object-contain"
+                />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold" style={{ color: '#2CB20B' }}>Natureza Brindes</h1>
+                <p className="text-sm text-gray-600">Sua marca para todo mundo ver</p>
               </div>
             </div>
-            
-            {/* Dados do Atendimento */}
-            <div>
-              <h3 className="font-bold text-gray-800 mb-3">Dados do Atendimento</h3>
-              <div className="text-sm text-gray-600 space-y-1">
-                <p>Equipe Natureza Brindes</p>
-                <p>CNPJ: 57225892000146</p>
-                
-                {/* Seção do Representante/Consultor */}
-                <div className="mt-4">
-                  <p className="font-medium text-gray-700 mb-2">Representante:</p>
-                  
-                  {/* Exibir dados do consultor selecionado (estático para todos) */}
-                  {consultorSelecionado ? (
-                    (() => {
-                      const consultor = consultores.find(c => String(c.id) === String(consultorSelecionado));
-                      if (consultor) {
-                        return (
-                          <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
-                            <p className="font-medium">{consultor.nome}</p>
-                            <p>{consultor.email}</p>
-                            {consultor.telefone && <p>{consultor.telefone}</p>}
-                          </div>
-                        );
-                      }
-                      return <p className="text-gray-500 italic">Consultor não encontrado</p>;
-                    })()
-                  ) : (
-                    <p className="text-gray-500 italic">Nenhum consultor atribuído</p>
-                  )}
+
+            <div className="text-gray-700 mb-4">
+              <p>Obrigado(a) por sua solicitação.</p>
+              <p>Estamos à sua disposição.</p>
+            </div>
+
+            <div className="text-sm text-gray-500">
+              <p className="text-blue-500">Orçamento: #{orcamento.solicitacao_id}</p>
+              <p className="text-blue-400">Data: {formatDate(orcamento.created_at)}</p>
+            </div>
+          </div>
+
+
+
+          {/* Seção de Informações em Duas Colunas */}
+          <div className="p-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 print-two-columns">
+              {/* Aos cuidados de */}
+              <div>
+                <h3 className="font-bold text-gray-800 mb-3">Aos cuidados de</h3>
+                <div className="text-sm text-gray-600 space-y-1">
+                  <p>Empresa: {cliente?.empresa || 'Não informado'}</p>
+                  <p>CNPJ: {cliente?.cnpj || 'Não informado'}</p>
+                  <p>Contato: {cliente?.nome || 'Não informado'}</p>
+                  <p>Email: {cliente?.email || 'Não informado'}</p>
+                  <p>Telefone: {cliente?.telefone || 'Não informado'}</p>
                 </div>
-                
-                <p>Telefone: (27)9995-47137</p>
+              </div>
+
+              {/* Dados do Atendimento */}
+              <div>
+                <h3 className="font-bold text-gray-800 mb-3">Dados do Atendimento</h3>
+                <div className="text-sm text-gray-600 space-y-1">
+                  <p>Equipe Natureza Brindes</p>
+                  <p>CNPJ: 57225892000146</p>
+
+                  {/* Seção do Representante/Consultor */}
+                  <div className="mt-4">
+                    <p className="font-medium text-gray-700 mb-2">Representante:</p>
+
+                    {/* Exibir dados do consultor selecionado (estático para todos) */}
+                    {consultorSelecionado ? (
+                      (() => {
+                        const consultor = consultores.find(c => String(c.id) === String(consultorSelecionado));
+                        if (consultor) {
+                          return (
+                            <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
+                              <p className="font-medium">{consultor.nome}</p>
+                              <p>{consultor.email}</p>
+                              {consultor.telefone && <p>{consultor.telefone}</p>}
+                            </div>
+                          );
+                        }
+                        return <p className="text-gray-500 italic">Consultor não encontrado</p>;
+                      })()
+                    ) : (
+                      <p className="text-gray-500 italic">Nenhum consultor atribuído</p>
+                    )}
+                  </div>
+
+                  <p>Telefone: (27)9995-47137</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Seção ITENS DA PROPOSTA */}
-          <div className="mb-8">
-            <h2 className="text-lg font-bold text-gray-800 mb-2">ITENS DA PROPOSTA</h2>
-            <p className="text-sm text-gray-600 mb-6">Para mais fotos e detalhes sobre os produtos clique na foto.</p>
-            
+            {/* Seção ITENS DA PROPOSTA */}
+            <div className="mb-8">
+              <h2 className="text-lg font-bold text-gray-800 mb-2">ITENS DA PROPOSTA</h2>
+              <p className="text-sm text-gray-600 mb-6">Para mais fotos e detalhes sobre os produtos clique na foto.</p>
 
-            {produtosParaExibir.length > 0 ? (
-              produtosParaExibir.map((produto, index) => (
-                <div key={`produto-item-${produto.id}-${index}`} className="mb-8">
-                  {/* Header do Item */}
-                  <div className="bg-blue-600 text-white px-4 py-2 font-bold mb-4">
-                    ITEM {index + 1}
-                  </div>
-                  
-                  {/* Conteúdo do Item */}
-                  <div className="flex gap-6 mb-8">
-                    {/* Imagem do Produto */}
-                    <div className="w-32 h-32 bg-gray-100 rounded flex-shrink-0 flex items-center justify-center overflow-hidden">
-                      {getImageForColor(produto) ? (
-                        <img 
-                          src={getImageForColor(produto)} 
-                          alt={produto.titulo}
-                          className="w-full h-full object-cover rounded"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.style.display = 'none';
-                            target.parentElement!.innerHTML = '<div class="w-20 h-20 bg-gray-300 rounded flex items-center justify-center"><span class="text-xs text-gray-500">Sem imagem</span></div>';
-                          }}
-                        />
-                      ) : (
-                        <div className="w-20 h-20 bg-gray-300 rounded flex items-center justify-center">
-                          <span className="text-xs text-gray-500">Sem imagem</span>
-                        </div>
-                      )}
+
+              {produtosParaExibir.length > 0 ? (
+                produtosParaExibir.map((produto, index) => (
+                  <div key={`produto-item-${produto.id}-${index}`} className="mb-8">
+                    {/* Header do Item */}
+                    <div className="bg-blue-600 text-white px-4 py-2 font-bold mb-4">
+                      ITEM {index + 1}
                     </div>
-                    
-                    {/* Detalhes do Produto */}
-                    <div className="flex-1">
-                      <h4 className="font-bold text-gray-800 mb-2 truncate" title={produto.titulo}>{produto.titulo}</h4>
-                      <p className="text-sm text-gray-600 mb-2">{produto.descricao}</p>
-                      {produto.categoria && (
-                        <p className="text-sm text-gray-600 mb-2">Categoria: {produto.categoria}</p>
-                      )}
-                      {produto.codigo && (
-                        <p className="text-sm text-gray-600 mb-2">Código: {produto.codigo}</p>
-                      )}
-                      {(() => {
-                        const corNormalizada = normalizarCorSelecionada(produto.cor_selecionada);
-                        const corParaExibir = corNormalizada || produto.color;
-                        return corParaExibir ? (
-                          <p className="text-sm text-gray-600 mb-2">Cor: {corParaExibir}</p>
-                        ) : null;
-                      })()}
+
+                    {/* Conteúdo do Item */}
+                    <div className="flex gap-6 mb-8">
+                      {/* Imagem do Produto */}
+                      <div className="w-32 h-32 bg-gray-100 rounded flex-shrink-0 flex items-center justify-center overflow-hidden">
+                        {getImageForColor(produto) ? (
+                          <img
+                            src={getImageForColor(produto)}
+                            alt={produto.titulo}
+                            className="w-full h-full object-cover rounded"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              target.parentElement!.innerHTML = '<div class="w-20 h-20 bg-gray-300 rounded flex items-center justify-center"><span class="text-xs text-gray-500">Sem imagem</span></div>';
+                            }}
+                          />
+                        ) : (
+                          <div className="w-20 h-20 bg-gray-300 rounded flex items-center justify-center">
+                            <span className="text-xs text-gray-500">Sem imagem</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Detalhes do Produto */}
+                      <div className="flex-1">
+                        <h4 className="font-bold text-gray-800 mb-2 truncate" title={produto.titulo}>{produto.titulo}</h4>
+                        <p className="text-sm text-gray-600 mb-2">{produto.descricao}</p>
+                        {produto.categoria && (
+                          <p className="text-sm text-gray-600 mb-2">Categoria: {produto.categoria}</p>
+                        )}
+                        {produto.codigo && (
+                          <p className="text-sm text-gray-600 mb-2">Código: {produto.codigo}</p>
+                        )}
+                        {(() => {
+                          const corNormalizada = normalizarCorSelecionada(produto.cor_selecionada);
+                          const corParaExibir = corNormalizada || produto.color;
+                          return corParaExibir ? (
+                            <p className="text-sm text-gray-600 mb-2">Cor: {corParaExibir}</p>
+                          ) : null;
+                        })()}
                         {produto.personalizacao && (
                           <>
                             <p className="text-sm text-gray-600 mb-2">Gravação: {produto.personalizacao}</p>
                             <div className="text-sm text-gray-600 mb-2">Fator: {produto.tabelaFator1 || produto.tabelaFator2 || produto.tabelaFator3 || '—'}</div>
                           </>
                         )}
-                      {produto.customizations && (
-                        <p className="text-sm text-gray-600">Personalizações: {produto.customizations}</p>
-                      )}
+                        {produto.customizations && (
+                          <p className="text-sm text-gray-600">Personalizações: {produto.customizations}</p>
+                        )}
+                      </div>
                     </div>
                   </div>
+                ))
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <p>Nenhum produto encontrado para este orçamento.</p>
                 </div>
-              ))
-            ) : (
-              <div className="text-center py-8 text-gray-500">
-                <p>Nenhum produto encontrado para este orçamento.</p>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          {/* Tabela de Preços */}
-          <div className="mb-8">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr>
-                    <th className="border border-gray-300 px-4 py-2 text-center font-bold">Produto</th>
-                    <th className="border border-gray-300 px-4 py-2 text-center font-bold">Total por Quantidade</th>
-                    <th className="border border-gray-300 px-4 py-2 text-center font-bold">Valor Unitário</th>
-                    <th className="border border-gray-300 px-4 py-2 text-center font-bold">
-                      Valor Total
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {produtosParaExibir.length > 0 ? (
-                    produtosParaExibir.map((produto, index) => (
-                      <tr key={`tabela-produto-${produto.id}-${produto.linha_tipo}-${index}`} className={index % 2 === 1 ? 'bg-gray-50' : ''}>
-                        
-                        {/* Nome do produto */}
-                        <td className="border border-gray-300 px-4 py-2 text-center">
-                          <div className="text-sm font-medium">{produto.titulo || produto.descricao || 'Produto sem nome'}</div>
-                        </td>
-                        
-                        {/* Nova coluna: Total por Quantidade */}
-                        <td className="border border-gray-300 px-4 py-2 text-center">
-                          {produto.products_quantidade_01 > 0 && (
-                            <div className="text-sm mb-1 p-1 bg-blue-100 rounded">{produto.products_quantidade_01}</div>
-                          )}
-                          {produto.products_quantidade_02 > 0 && (
-                            <div className="text-sm mb-1 p-1 bg-blue-100 rounded">{produto.products_quantidade_02}</div>
-                          )}
-                          {produto.products_quantidade_03 > 0 && (
-                            <div className="text-sm p-1 bg-blue-100 rounded">{produto.products_quantidade_03}</div>
-                          )}
-                          {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
-                            <div className="text-sm">
-                              {produto.quantidade && produto.quantidade > 0 
-                                ? `Qtd: ${produto.quantidade}` 
-                                : 'A consultar'}
-                            </div>
-                          )}
-                        </td>
-                        
-                        {/* Preço Unitário (mesmo da edição) */}
-                        <td className="border border-gray-300 px-4 py-2 text-center">
-                          {/* Função helper para extrair dados do JSON info */}
-                          {(() => {
-                            // Função robusta para parsear JSON, inclusive com escape duplo
-                            const safeParseInfo = (data: any): any => {
-                              if (!data) return {};
-                              if (typeof data === 'object') return data;
-                              
-                              try {
-                                // Limpar string se necessário
-                                let cleanData = typeof data === 'string' ? data.trim() : String(data);
-                                if (cleanData.startsWith('"') && cleanData.endsWith('"')) {
-                                  cleanData = cleanData.substring(1, cleanData.length - 1).replace(/\\"/g, '"');
+            {/* Tabela de Preços */}
+            <div className="mb-8">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr>
+                      <th className="border border-gray-300 px-4 py-2 text-center font-bold">Produto</th>
+                      <th className="border border-gray-300 px-4 py-2 text-center font-bold">Total por Quantidade</th>
+                      <th className="border border-gray-300 px-4 py-2 text-center font-bold">Valor Unitário</th>
+                      <th className="border border-gray-300 px-4 py-2 text-center font-bold">
+                        Valor Total
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {produtosParaExibir.length > 0 ? (
+                      produtosParaExibir.map((produto, index) => (
+                        <tr key={`tabela-produto-${produto.id}-${produto.linha_tipo}-${index}`} className={index % 2 === 1 ? 'bg-gray-50' : ''}>
+
+                          {/* Nome do produto */}
+                          <td className="border border-gray-300 px-4 py-2 text-center">
+                            <div className="text-sm font-medium">{produto.titulo || produto.descricao || 'Produto sem nome'}</div>
+                          </td>
+
+                          {/* Nova coluna: Total por Quantidade */}
+                          <td className="border border-gray-300 px-4 py-2 text-center">
+                            {produto.products_quantidade_01 > 0 && (
+                              <div className="text-sm mb-1 p-1 bg-blue-100 rounded">{produto.products_quantidade_01}</div>
+                            )}
+                            {produto.products_quantidade_02 > 0 && (
+                              <div className="text-sm mb-1 p-1 bg-blue-100 rounded">{produto.products_quantidade_02}</div>
+                            )}
+                            {produto.products_quantidade_03 > 0 && (
+                              <div className="text-sm p-1 bg-blue-100 rounded">{produto.products_quantidade_03}</div>
+                            )}
+                            {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
+                              <div className="text-sm">
+                                {produto.quantidade && produto.quantidade > 0
+                                  ? `Qtd: ${produto.quantidade}`
+                                  : 'A consultar'}
+                              </div>
+                            )}
+                          </td>
+
+                          {/* Preço Unitário (mesmo da edição) */}
+                          <td className="border border-gray-300 px-4 py-2 text-center">
+                            {/* Função helper para extrair dados do JSON info */}
+                            {(() => {
+                              // Função robusta para parsear JSON, inclusive com escape duplo
+                              const safeParseInfo = (data: any): any => {
+                                if (!data) return {};
+                                if (typeof data === 'object') return data;
+
+                                try {
+                                  // Limpar string se necessário
+                                  let cleanData = typeof data === 'string' ? data.trim() : String(data);
+                                  if (cleanData.startsWith('"') && cleanData.endsWith('"')) {
+                                    cleanData = cleanData.substring(1, cleanData.length - 1).replace(/\\"/g, '"');
+                                  }
+
+                                  const parsed = JSON.parse(cleanData);
+                                  // Recursividade para lidar com JSON dentro de string
+                                  if (typeof parsed === 'string') {
+                                    return safeParseInfo(parsed);
+                                  }
+                                  return parsed;
+                                } catch (e) {
+                                  console.warn("Falha ao parsear info:", data);
+                                  return {};
                                 }
-                                
-                                const parsed = JSON.parse(cleanData);
-                                // Recursividade para lidar com JSON dentro de string
-                                if (typeof parsed === 'string') {
-                                  return safeParseInfo(parsed);
+                              };
+
+                              const infoData = safeParseInfo(produto.info);
+                              const pricing = infoData?.pricing;
+
+                              // Prioridade ABSOLUTA MELHORADA: Pricing no JSON > Cálculo do Total/Qtd > Colunas Diretas > Cálculo Base
+                              const getValorUnit = (idx: number, qtd: number, colVal: number) => {
+                                // 1. Tentar pegar EXATAMENTE do JSON salvo (venda_unit)
+                                if (pricing && pricing.venda_unit && typeof pricing.venda_unit[idx] === 'number' && pricing.venda_unit[idx] > 0) {
+                                  return pricing.venda_unit[idx];
                                 }
-                                return parsed;
-                              } catch (e) {
-                                console.warn("Falha ao parsear info:", data);
-                                return {};
-                              }
-                            };
 
-                            const infoData = safeParseInfo(produto.info);
-                            const pricing = infoData?.pricing;
-
-                            // Prioridade ABSOLUTA MELHORADA: Pricing no JSON > Cálculo do Total/Qtd > Colunas Diretas > Cálculo Base
-                            const getValorUnit = (idx: number, qtd: number, colVal: number) => {
-                              // 1. Tentar pegar EXATAMENTE do JSON salvo (venda_unit)
-                              if (pricing && pricing.venda_unit && typeof pricing.venda_unit[idx] === 'number' && pricing.venda_unit[idx] > 0) {
-                                return pricing.venda_unit[idx];
-                              }
-                              
-                              // 2. Tentar calcular reverso do valor de venda total (mais preciso se o total estiver salvo)
-                              if (pricing && pricing.valor_venda && typeof pricing.valor_venda[idx] === 'number' && pricing.valor_venda[idx] > 0 && qtd > 0) {
-                                return pricing.valor_venda[idx] / qtd;
-                              }
-
-                              // 3. Fallback: Tentar pegar da coluna de valor total (valor_qtd) e dividir pela quantidade
-                              if (colVal > 0 && qtd > 0) return colVal / qtd;
-                              
-                              // 4. Último recurso: calcular base * fator (se disponível)
-                              // Nota: Adicionado fallback para fator=1 se não estiver definido
-                              if (produto.valor_unitario > 0 && qtd > 0) {
-                                const fatorAplicado = Number(produto.fator) || 1;
-                                console.log('🔍 Debug getValorUnit (Fallback):', { idx, base: produto.valor_unitario, fator: fatorAplicado, qtd });
-                                return produto.valor_unitario * fatorAplicado;
-                              }
-                              
-                              return 0;
-                            };
-
-                            const valUnit1 = getValorUnit(0, produto.products_quantidade_01, produto.valor_qtd01);
-                            const valUnit2 = getValorUnit(1, produto.products_quantidade_02, produto.valor_qtd02);
-                            const valUnit3 = getValorUnit(2, produto.products_quantidade_03, produto.valor_qtd03);
-
-                            return (
-                              <>
-                                {produto.products_quantidade_01 > 0 && (
-                                  <div className="text-sm mb-1 p-1 bg-gray-100 rounded">
-                                    {valUnit1 > 0 ? formatCurrency(valUnit1) : 'A consultar'}
-                                  </div>
-                                )}
-                                {produto.products_quantidade_02 > 0 && (
-                                  <div className="text-sm mb-1 p-1 bg-gray-100 rounded">
-                                    {valUnit2 > 0 ? formatCurrency(valUnit2) : 'A consultar'}
-                                  </div>
-                                )}
-                                {produto.products_quantidade_03 > 0 && (
-                                  <div className="text-sm p-1 bg-gray-100 rounded">
-                                    {valUnit3 > 0 ? formatCurrency(valUnit3) : 'A consultar'}
-                                  </div>
-                                )}
-                                
-                                {/* Caso não tenha quantidades específicas, usar unitário geral */}
-                                {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
-                                  <div className="text-sm">{produto.valor_unitario > 0 ? formatCurrency(produto.valor_unitario) : 'A consultar'}</div>
-                                )}
-                              </>
-                            );
-                          })()}
-                        </td>
-                        
-                        <td className="border border-gray-300 px-4 py-2 text-center">
-                          {(() => {
-                            // Reutilizar lógica de parse (duplicada aqui pois estamos dentro de outro bloco de renderização)
-                            const safeParseInfo = (data: any): any => {
-                              if (!data) return {};
-                              if (typeof data === 'object') return data;
-                              try {
-                                let cleanData = typeof data === 'string' ? data.trim() : String(data);
-                                if (cleanData.startsWith('"') && cleanData.endsWith('"')) {
-                                  cleanData = cleanData.substring(1, cleanData.length - 1).replace(/\\"/g, '"');
+                                // 2. Tentar calcular reverso do valor de venda total (mais preciso se o total estiver salvo)
+                                if (pricing && pricing.valor_venda && typeof pricing.valor_venda[idx] === 'number' && pricing.valor_venda[idx] > 0 && qtd > 0) {
+                                  return pricing.valor_venda[idx] / qtd;
                                 }
-                                const parsed = JSON.parse(cleanData);
-                                if (typeof parsed === 'string') return safeParseInfo(parsed);
-                                return parsed;
-                              } catch (e) { return {}; }
-                            };
 
-                            const infoData = safeParseInfo(produto.info);
-                            const pricing = infoData?.pricing;
+                                // 3. Fallback: Tentar pegar da coluna de valor total (valor_qtd) e dividir pela quantidade
+                                if (colVal > 0 && qtd > 0) return colVal / qtd;
 
-                            // Prioridade ABSOLUTA MELHORADA: Pricing no JSON > Colunas Diretas > Cálculo Base
-                            const getValorTotal = (idx: number, colVal: number, qtd: number) => {
-                              // 1. Tentar pegar EXATAMENTE do JSON salvo (valor_venda)
-                              if (pricing && pricing.valor_venda && typeof pricing.valor_venda[idx] === 'number' && pricing.valor_venda[idx] > 0) {
-                                return pricing.valor_venda[idx];
-                              }
-                              
-                              // 2. Fallback: Tentar pegar da coluna valor_qtd
-                              if (colVal > 0) return colVal;
-                              
-                              // 3. Último recurso: calcular base * fator * qtd
-                              // Nota: Adicionado fallback para fator=1 se não estiver definido
-                              if (produto.valor_unitario > 0 && qtd > 0) {
-                                const fatorAplicado = Number(produto.fator) || 1;
-                                console.log('🔍 Debug getValorTotal (Fallback):', { idx, base: produto.valor_unitario, fator: fatorAplicado, qtd });
-                                return produto.valor_unitario * fatorAplicado * qtd;
-                              }
+                                // 4. Último recurso: calcular custo / (Fator - 1)
+                                if (produto.valor_unitario > 0 && qtd > 0) {
+                                  const fator = Number(produto.fator) || 0;
+                                  const multiplicador = fator > 1 ? 1 / (fator - 1) : 1;
+                                  console.log('🔍 Debug getValorUnit (Fallback):', { idx, base: produto.valor_unitario, fator, multiplicador, qtd });
+                                  return produto.valor_unitario * multiplicador;
+                                }
 
-                              return 0;
-                            };
+                                return 0;
+                              };
 
-                            const total1 = getValorTotal(0, produto.valor_qtd01, produto.products_quantidade_01);
-                            const total2 = getValorTotal(1, produto.valor_qtd02, produto.products_quantidade_02);
-                            const total3 = getValorTotal(2, produto.valor_qtd03, produto.products_quantidade_03);
+                              const valUnit1 = getValorUnit(0, produto.products_quantidade_01, produto.valor_qtd01);
+                              const valUnit2 = getValorUnit(1, produto.products_quantidade_02, produto.valor_qtd02);
+                              const valUnit3 = getValorUnit(2, produto.products_quantidade_03, produto.valor_qtd03);
 
-                            return (
-                              <>
-                                {produto.products_quantidade_01 > 0 && (
-                                  <div className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
-                                    {total1 > 0 ? formatCurrency(total1) : 'A consultar'}
-                                  </div>
-                                )}
-                                {produto.products_quantidade_02 > 0 && (
-                                  <div className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
-                                    {total2 > 0 ? formatCurrency(total2) : 'A consultar'}
-                                  </div>
-                                )}
-                                {produto.products_quantidade_03 > 0 && (
-                                  <div className="text-sm p-1 bg-green-100 rounded font-medium">
-                                    {total3 > 0 ? formatCurrency(total3) : 'A consultar'}
-                                  </div>
-                                )}
-                                
-                                {/* Caso não tenha quantidades específicas, usar total geral */}
-                                {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
-                                  <div className="text-sm">
-                                    {produto.quantidade && produto.valor_unitario > 0 
-                                      ? formatCurrency(produto.quantidade * produto.valor_unitario) 
-                                      : 'A consultar'}
-                                  </div>
-                                )}
-                              </>
-                            );
-                          })()}
+                              return (
+                                <>
+                                  {produto.products_quantidade_01 > 0 && (
+                                    <div className="text-sm mb-1 p-1 bg-gray-100 rounded">
+                                      {valUnit1 > 0 ? formatCurrency(valUnit1) : 'A consultar'}
+                                    </div>
+                                  )}
+                                  {produto.products_quantidade_02 > 0 && (
+                                    <div className="text-sm mb-1 p-1 bg-gray-100 rounded">
+                                      {valUnit2 > 0 ? formatCurrency(valUnit2) : 'A consultar'}
+                                    </div>
+                                  )}
+                                  {produto.products_quantidade_03 > 0 && (
+                                    <div className="text-sm p-1 bg-gray-100 rounded">
+                                      {valUnit3 > 0 ? formatCurrency(valUnit3) : 'A consultar'}
+                                    </div>
+                                  )}
+
+                                  {/* Caso não tenha quantidades específicas, usar unitário geral */}
+                                  {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
+                                    <div className="text-sm">{produto.valor_unitario > 0 ? formatCurrency(produto.valor_unitario) : 'A consultar'}</div>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </td>
+
+                          <td className="border border-gray-300 px-4 py-2 text-center">
+                            {(() => {
+                              // Reutilizar lógica de parse (duplicada aqui pois estamos dentro de outro bloco de renderização)
+                              const safeParseInfo = (data: any): any => {
+                                if (!data) return {};
+                                if (typeof data === 'object') return data;
+                                try {
+                                  let cleanData = typeof data === 'string' ? data.trim() : String(data);
+                                  if (cleanData.startsWith('"') && cleanData.endsWith('"')) {
+                                    cleanData = cleanData.substring(1, cleanData.length - 1).replace(/\\"/g, '"');
+                                  }
+                                  const parsed = JSON.parse(cleanData);
+                                  if (typeof parsed === 'string') return safeParseInfo(parsed);
+                                  return parsed;
+                                } catch (e) { return {}; }
+                              };
+
+                              const infoData = safeParseInfo(produto.info);
+                              const pricing = infoData?.pricing;
+
+                              // Prioridade ABSOLUTA MELHORADA: Pricing no JSON > Colunas Diretas > Cálculo Base
+                              const getValorTotal = (idx: number, colVal: number, qtd: number) => {
+                                // 1. Tentar pegar EXATAMENTE do JSON salvo (valor_venda)
+                                if (pricing && pricing.valor_venda && typeof pricing.valor_venda[idx] === 'number' && pricing.valor_venda[idx] > 0) {
+                                  return pricing.valor_venda[idx];
+                                }
+
+                                // 2. Fallback: Tentar pegar da coluna valor_qtd
+                                if (colVal > 0) return colVal;
+
+                                // 3. Último recurso: calcular custo / (Fator - 1) * qtd
+                                if (produto.valor_unitario > 0 && qtd > 0) {
+                                  const fator = Number(produto.fator) || 0;
+                                  const multiplicador = fator > 1 ? 1 / (fator - 1) : 1;
+                                  console.log('🔍 Debug getValorTotal (Fallback):', { idx, base: produto.valor_unitario, fator, multiplicador, qtd });
+                                  return produto.valor_unitario * multiplicador * qtd;
+                                }
+
+                                return 0;
+                              };
+
+                              const total1 = getValorTotal(0, produto.valor_qtd01, produto.products_quantidade_01);
+                              const total2 = getValorTotal(1, produto.valor_qtd02, produto.products_quantidade_02);
+                              const total3 = getValorTotal(2, produto.valor_qtd03, produto.products_quantidade_03);
+
+                              return (
+                                <>
+                                  {produto.products_quantidade_01 > 0 && (
+                                    <div className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
+                                      {total1 > 0 ? formatCurrency(total1) : 'A consultar'}
+                                    </div>
+                                  )}
+                                  {produto.products_quantidade_02 > 0 && (
+                                    <div className="text-sm mb-1 p-1 bg-green-100 rounded font-medium">
+                                      {total2 > 0 ? formatCurrency(total2) : 'A consultar'}
+                                    </div>
+                                  )}
+                                  {produto.products_quantidade_03 > 0 && (
+                                    <div className="text-sm p-1 bg-green-100 rounded font-medium">
+                                      {total3 > 0 ? formatCurrency(total3) : 'A consultar'}
+                                    </div>
+                                  )}
+
+                                  {/* Caso não tenha quantidades específicas, usar total geral */}
+                                  {(!produto.products_quantidade_01 && !produto.products_quantidade_02 && !produto.products_quantidade_03) && (
+                                    <div className="text-sm">
+                                      {produto.quantidade && produto.valor_unitario > 0
+                                        ? formatCurrency(produto.quantidade * produto.valor_unitario)
+                                        : 'A consultar'}
+                                    </div>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="border border-gray-300 px-4 py-2 text-center text-gray-500">
+                          Nenhum produto encontrado
                         </td>
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={4} className="border border-gray-300 px-4 py-2 text-center text-gray-500">
-                        Nenhum produto encontrado
-                      </td>
-                    </tr>
-                  )}
+                    )}
 
-                </tbody>
-              </table>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
 
-          {/* Informações Adicionais */}
-          <div className="space-y-4 mb-8">
-            <div className="flex">
-              <span className="font-bold text-gray-800 w-40">Opção de frete:</span>
-              <span className="text-gray-600">{orcamento.opcao_frete || 'Frete CIF - Incluso para Grande Vitória, exceto Cariacica, Viana e Guarapari'}</span>
-            </div>
-            
-            <div className="flex">
-              <span className="font-bold text-gray-800 w-40">Validade da proposta:</span>
-              <span className="text-gray-600">{orcamento.validade_proposta ? `${orcamento.validade_proposta} dias` : '10 dias'}</span>
-            </div>
-            
-            <div className="flex">
-              <span className="font-bold text-gray-800 w-40">Prazo de entrega:</span>
-              <span className="text-gray-600">{orcamento.prazo_entrega ? `${orcamento.prazo_entrega} dias úteis` : '20 dias úteis'}</span>
-            </div>
-            
-            {orcamento.observacoes && (
+            {/* Informações Adicionais */}
+            <div className="space-y-4 mb-8">
               <div className="flex">
-                <span className="font-bold text-gray-800 w-40">Observações:</span>
-                <span className="text-gray-600">{orcamento.observacoes}</span>
+                <span className="font-bold text-gray-800 w-40">Opção de frete:</span>
+                <span className="text-gray-600">{orcamento.opcao_frete || 'Frete CIF - Incluso para Grande Vitória, exceto Cariacica, Viana e Guarapari'}</span>
               </div>
-            )}
+
+              <div className="flex">
+                <span className="font-bold text-gray-800 w-40">Validade da proposta:</span>
+                <span className="text-gray-600">{orcamento.validade_proposta ? `${orcamento.validade_proposta} dias` : '10 dias'}</span>
+              </div>
+
+              <div className="flex">
+                <span className="font-bold text-gray-800 w-40">Prazo de entrega:</span>
+                <span className="text-gray-600">{orcamento.prazo_entrega ? `${orcamento.prazo_entrega} dias úteis` : '20 dias úteis'}</span>
+              </div>
+
+              {orcamento.observacoes && (
+                <div className="flex">
+                  <span className="font-bold text-gray-800 w-40">Observações:</span>
+                  <span className="text-gray-600">{orcamento.observacoes}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Texto de Confirmação em Destaque */}
+            <div className="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-8">
+              <p className="text-center text-gray-800 font-medium">
+                A CONFIRMAÇÃO DO PEDIDO NÃO IMPLICA OBRIGATORIAMENTE NA<br />
+                DISPONIBILIDADE DO ESTOQUE, ISSO SÓ SERÁ CONFIRMADO DURANTE<br />
+                A SEPARAÇÃO DO MESMO OU DURANTE A COMPRA NO FORNECEDOR.
+              </p>
+            </div>
+
+            {/* Observações Adicionais e Dados da Empresa */}
+            <div className="border-t pt-6">
+              <div className="mb-4">
+                <span className="font-bold text-gray-800">Observações Adicionais:</span>
+              </div>
+
+              <div className="flex mb-6">
+                <span className="font-bold text-gray-800 w-40">Forma de pagamento:</span>
+                <span className="text-gray-600">{orcamento.forma_pagamento || '100% 15 dias após emissão da NF'}</span>
+              </div>
+
+              <div className="flex justify-between items-end">
+                <div className="text-sm text-gray-600">
+                  <p className="mb-2">Atenciosamente,</p>
+                  <p className="font-bold text-gray-800">Equipe Natureza Brindes</p>
+                  <p>Telefone: (27) 99958-6250</p>
+                  <p>E-mail: vendas04@naturezabrindes.com.br</p>
+                </div>
+
+                <div className="text-right text-sm text-gray-600">
+                  <p>R. Porto Alegre, 590 - casa 02</p>
+                  <p>Alterosas, Serra - ES</p>
+                  <p>CEP: 29167-036</p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Texto de Confirmação em Destaque */}
-          <div className="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-8">
-            <p className="text-center text-gray-800 font-medium">
-              A CONFIRMAÇÃO DO PEDIDO NÃO IMPLICA OBRIGATORIAMENTE NA<br />
-              DISPONIBILIDADE DO ESTOQUE, ISSO SÓ SERÁ CONFIRMADO DURANTE<br />
-              A SEPARAÇÃO DO MESMO OU DURANTE A COMPRA NO FORNECEDOR.
-            </p>
-          </div>
-
-          {/* Observações Adicionais e Dados da Empresa */}
-          <div className="border-t pt-6">
-            <div className="mb-4">
-              <span className="font-bold text-gray-800">Observações Adicionais:</span>
-            </div>
-            
-            <div className="flex mb-6">
-              <span className="font-bold text-gray-800 w-40">Forma de pagamento:</span>
-              <span className="text-gray-600">{orcamento.forma_pagamento || '100% 15 dias após emissão da NF'}</span>
-            </div>
-            
-            <div className="flex justify-between items-end">
-              <div className="text-sm text-gray-600">
-                <p className="mb-2">Atenciosamente,</p>
-                <p className="font-bold text-gray-800">Equipe Natureza Brindes</p>
-                <p>Telefone: (27) 99958-6250</p>
-                <p>E-mail: vendas04@naturezabrindes.com.br</p>
-              </div>
-              
-              <div className="text-right text-sm text-gray-600">
-                <p>R. Porto Alegre, 590 - casa 02</p>
-                <p>Alterosas, Serra - ES</p>
-                <p>CEP: 29167-036</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <EmailModal
-          isOpen={emailModalOpen}
-          onClose={() => setEmailModalOpen(false)}
-          onSend={handleSendEmail}
-          loading={emailLoading}
-          clienteEmail={cliente?.email || ''}
-        />
+          <EmailModal
+            isOpen={emailModalOpen}
+            onClose={() => setEmailModalOpen(false)}
+            onSend={handleSendEmail}
+            loading={emailLoading}
+            clienteEmail={cliente?.email || ''}
+          />
         </div>
       </div>
     </>
