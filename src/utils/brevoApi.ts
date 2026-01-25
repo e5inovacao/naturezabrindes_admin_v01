@@ -2,6 +2,7 @@ import { API_ENDPOINTS } from '../constants';
 
 interface BrevoEmailData {
   to: Array<{ email: string; name?: string }>;
+  cc?: Array<{ email: string; name?: string }>;
   subject: string;
   htmlContent: string;
   textContent?: string;
@@ -55,12 +56,26 @@ export const sendEmailWithBrevo = async (emailData: BrevoEmailData): Promise<Bre
       }),
     });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || `Erro ao enviar e-mail: ${response.status}`);
+    const responseText = await response.text();
+    let responseData;
+    
+    try {
+      responseData = responseText ? JSON.parse(responseText) : {};
+    } catch (e) {
+      console.error('Erro ao fazer parse da resposta JSON:', e);
+      // Se não for JSON válido, tenta usar o texto como mensagem de erro se o status não for ok
+      if (!response.ok) {
+        throw new Error(`Erro ${response.status}: ${responseText || response.statusText}`);
+      }
+      // Se for sucesso mas não JSON, assume vazio
+      responseData = {};
     }
 
-    const { data } = await response.json();
+    if (!response.ok) {
+      throw new Error(responseData.message || `Erro ao enviar e-mail: ${response.status}`);
+    }
+
+    const data = responseData.data || responseData;
     return data as BrevoResponse;
   } catch (error) {
     console.error('Erro ao enviar email via Backend/Brevo:', error);

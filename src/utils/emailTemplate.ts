@@ -337,8 +337,8 @@ const generateEmailHTML = (orcamento: any, cliente: any, consultor: any, produto
                 <!-- Aviso Importante -->
                 <tr>
                   <td style="padding: 16px 20px;">
-                    <div style="background: #fef9c3; border: 1px solid #fde68a; border-radius: 6px; padding: 12px; font-size: 12px; font-weight: 700;">
-                      A CONFIRMAÇÃO DO PEDIDO NÃO IMPLICA DISPONIBILIDADE IMEDIATA DE ESTOQUE; SERÁ VERIFICADA NA SEPARAÇÃO OU COMPRA.
+                    <div style="padding: 12px; font-size: 12px; color: #374151;">
+                      Disponibilidade de estoque sujeita a confirmação na separação. Avisaremos em caso de reposição necessária.
                     </div>
                   </td>
                 </tr>

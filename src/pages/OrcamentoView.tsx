@@ -358,7 +358,7 @@ const OrcamentoView: React.FC = () => {
   };
 
   // Função para enviar email
-  const handleSendEmail = async (emailData: { to: string; subject: string; message: string }) => {
+  const handleSendEmail = async (emailData: any) => {
     try {
       setSendingEmail(true);
 
@@ -370,8 +370,18 @@ const OrcamentoView: React.FC = () => {
         customMessage: emailData.message
       });
 
+      // Preparar lista de destinatários
+      const recipients = emailData.recipients
+        ? emailData.recipients
+            .filter((email: string) => email.trim() !== '')
+            .map((email: string) => ({ email: email.trim() }))
+        : Array.isArray(emailData.to) 
+          ? emailData.to 
+          : [{ email: emailData.to }];
+
       await sendEmailWithBrevo({
-        to: emailData.to,
+        to: recipients,
+        cc: [{ email: 'vendas04@naturezabrindes.com.br', name: 'Vendas 04' }],
         subject: emailData.subject,
         htmlContent: emailResult.htmlContent,
         inlineImages: emailResult.inlineImages

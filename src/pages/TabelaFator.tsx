@@ -226,6 +226,29 @@ export default function TabelaFator() {
     setStatus('ativo')
   }
 
+  // Deletar tabela inteira
+  const deletarTabela = async (nomeTabela: string) => {
+    if (!confirm(`Tem certeza que deseja excluir toda a tabela "${nomeTabela}"? Esta ação não pode ser desfeita.`)) return
+
+    try {
+      setLoading(true)
+      const { error } = await supabase
+        .from('tabelas_fator')
+        .delete()
+        .eq('nome_tabela', nomeTabela)
+
+      if (error) throw error
+
+      toast.success(`Tabela ${nomeTabela} excluída com sucesso!`)
+      await carregarTabelasResumo()
+    } catch (error) {
+      console.error('Erro ao deletar tabela:', error)
+      toast.error('Erro ao excluir tabela')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   // Renderizar vista de cards (lista de tabelas)
   const renderVistaCards = () => (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -272,8 +295,21 @@ export default function TabelaFator() {
         {/* Cards das Tabelas */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {tabelasResumo.map((tabela) => (
-            <div key={tabela.nome_tabela} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-              <div className="flex items-center justify-between mb-4">
+            <div key={tabela.nome_tabela} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow relative group">
+              <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                 <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deletarTabela(tabela.nome_tabela);
+                    }}
+                    className="p-1 text-gray-400 hover:text-red-600 transition-colors"
+                    title="Excluir Tabela"
+                 >
+                    <TrashIcon className="w-5 h-5" />
+                 </button>
+              </div>
+
+              <div className="flex items-center justify-between mb-4 pr-8">
                 <h3 className="text-lg font-semibold text-gray-900">
                   Tabela {tabela.nome_tabela}
                 </h3>

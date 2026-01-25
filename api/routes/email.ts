@@ -1,10 +1,12 @@
 import express from 'express';
 import type { Request, Response } from 'express';
+import nodemailer from 'nodemailer';
 
 const router = express.Router();
 
 interface BrevoEmailData {
     to: Array<{ email: string; name?: string }>;
+    cc?: Array<{ email: string; name?: string }>;
     subject: string;
     htmlContent: string;
     textContent?: string;
@@ -19,22 +21,20 @@ interface BrevoEmailData {
     }>;
 }
 
-const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
+// Configuração do Transporter Zoho
+const transporter = nodemailer.createTransport({
+    host: "smtp.zoho.com",
+    port: 465,
+    secure: true, // true for 465
+    auth: {
+        user: "vendas04@naturezabrindes.com.br",
+        pass: "@Sucesso10!"
+    }
+});
 
 router.post('/', async (req: Request, res: Response) => {
     try {
         const emailData: BrevoEmailData = req.body;
-
-        // Get API Key from environment variables (Backend)
-        const BREVO_API_KEY = process.env.BREVO_API_KEY || process.env.VITE_BREVO_API_KEY;
-
-        if (!BREVO_API_KEY) {
-            console.error('BREVO_API_KEY not found in environment variables');
-            return res.status(500).json({
-                success: false,
-                message: 'Configuração do servidor incompleta: Chave da API Brevo não encontrada.'
-            });
-        }
 
         if (!emailData.to || emailData.to.length === 0) {
             return res.status(400).json({
@@ -43,47 +43,62 @@ router.post('/', async (req: Request, res: Response) => {
             });
         }
 
-        const response = await fetch(BREVO_API_URL, {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-                'api-key': BREVO_API_KEY,
-            },
-            body: JSON.stringify({
-                sender: emailData.sender || {
-                    name: 'Natureza Brindes',
-                    email: 'orcamentos@naturezabrindes.com.br'
-                },
-                to: emailData.to,
-                subject: emailData.subject,
-                htmlContent: emailData.htmlContent,
-                textContent: emailData.textContent || emailData.htmlContent.replace(/<[^>]*>/g, ''),
-                ...(emailData.attachment && { attachment: emailData.attachment }),
-                ...(emailData.inlineImages && { inlineImages: emailData.inlineImages }),
-            }),
-        });
+        // Preparar anexos
+        const attachments = [];
 
-        if (!response.ok) {
-            const errorData = await response.json();
-            console.error('Brevo API Error:', errorData);
-            return res.status(response.status).json({
-                success: false,
-                message: `Erro na API do Brevo: ${errorData.message || 'Erro desconhecido'}`,
-                error: errorData
+        // Anexos normais
+        if (emailData.attachment) {
+            emailData.attachment.forEach(att => {
+                attachments.push({
+                    filename: att.name,
+                    content: Buffer.from(att.content, 'base64')
+                });
             });
         }
 
-        const result = await response.json();
+        // Imagens inline
+        if (emailData.inlineImages) {
+            emailData.inlineImages.forEach(img => {
+                attachments.push({
+                    filename: img.name,
+                    content: Buffer.from(img.content, 'base64'),
+                    cid: img.name
+                });
+            });
+        }
+
+        // Formatar destinatários
+        const toAddress = emailData.to.map(r => r.name ? `"${r.name}" <${r.email}>` : r.email).join(', ');
+        
+        // Formatar CC
+        let ccAddress = undefined;
+        if (emailData.cc && emailData.cc.length > 0) {
+            ccAddress = emailData.cc.map(r => r.name ? `"${r.name}" <${r.email}>` : r.email).join(', ');
+        }
+
+        const mailOptions = {
+            from: '"Natureza Brindes" <vendas04@naturezabrindes.com.br>',
+            to: toAddress,
+            cc: ccAddress,
+            subject: emailData.subject,
+            html: emailData.htmlContent,
+            text: emailData.textContent || emailData.htmlContent.replace(/<[^>]*>/g, ''),
+            attachments: attachments
+        };
+
+        const info = await transporter.sendMail(mailOptions);
+
+        console.log('Message sent: %s', info.messageId);
+
         res.json({
             success: true,
-            data: result
+            data: { messageId: info.messageId }
         });
     } catch (error) {
-        console.error('Error sending email via backend:', error);
+        console.error('Error sending email via SMTP:', error);
         res.status(500).json({
             success: false,
-            message: 'Erro interno ao enviar e-mail',
+            message: 'Erro interno ao enviar e-mail via SMTP',
             error: error instanceof Error ? error.message : 'Unknown error'
         });
     }

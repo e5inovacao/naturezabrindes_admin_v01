@@ -913,6 +913,7 @@ const OrcamentoDetalhes: React.FC = () => {
 
       await sendEmailWithBrevo({
         to: recipients,
+        cc: [{ email: 'vendas04@naturezabrindes.com.br', name: 'Vendas 04' }],
         subject: assuntoFinal,
         htmlContent: emailResult.htmlContent,
         inlineImages: emailResult.inlineImages,
@@ -1429,11 +1430,9 @@ const OrcamentoDetalhes: React.FC = () => {
             </div>
 
             {/* Texto de Confirmação em Destaque */}
-            <div className="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-8">
-              <p className="text-center text-gray-800 font-medium">
-                A CONFIRMAÇÃO DO PEDIDO NÃO IMPLICA OBRIGATORIAMENTE NA<br />
-                DISPONIBILIDADE DO ESTOQUE, ISSO SÓ SERÁ CONFIRMADO DURANTE<br />
-                A SEPARAÇÃO DO MESMO OU DURANTE A COMPRA NO FORNECEDOR.
+            <div className="p-4 mb-8">
+              <p className="text-center text-gray-800">
+                Disponibilidade de estoque sujeita a confirmação na separação. Avisaremos em caso de reposição necessária.
               </p>
             </div>
 

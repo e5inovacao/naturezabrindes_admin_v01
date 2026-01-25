@@ -135,3 +135,12 @@ export const NAVIGATION_ITEMS = [
   { href: '/sobre', label: 'Sobre', icon: 'Info' },
   { href: '/contato', label: 'Contato', icon: 'Phone' }
 ] as const;
+
+export const API_ENDPOINTS = {
+  products: '/api/products',
+  categories: '/api/categories',
+  quotes: '/api/quotes',
+  auth: '/api/auth',
+  dashboard: '/api/dashboard',
+  sendEmail: '/api/send-email',
+} as const;

@@ -204,16 +204,16 @@ const parseFormattedCurrency = parseCurrencyValue;
 // ============================================
 
 // Função para calcular preço de venda baseado no fator
-// Fórmula solicitada: VALOR DE VENDA = CUSTO / (FATOR - 1)
+// Fórmula solicitada: VALOR DE VENDA = CUSTO / (2 - FATOR)
 const calcularPrecoVenda = (custo: number, fator: number): number => {
   // Proteção contra divisão por zero ou negativos
-  // Se fator <= 1, o divisor seria 0 ou negativo.
-  // Assumimos que o fator deve ser > 1 (ex: 1.5)
-  if (fator <= 1) {
+  // Se fator >= 2, o divisor seria 0 ou negativo.
+  // Assumimos que o fator deve ser < 2 (ex: 1.5)
+  if (fator >= 2) {
     return custo; // Fallback seguro
   }
 
-  const divisor = fator - 1;
+  const divisor = 2 - fator;
   const precoVenda = custo / divisor;
 
   return precoVenda;
