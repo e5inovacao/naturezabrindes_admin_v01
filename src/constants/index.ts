@@ -160,6 +160,7 @@ export const API_ENDPOINTS = {
   quotes: '/api/quotes',
   auth: '/api/auth',
   dashboard: '/api/dashboard',
+  sendEmail: '/api/send-email',
 } as const;
 
 export const PAGINATION_DEFAULTS = {

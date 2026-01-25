@@ -2,7 +2,7 @@
  * This is a API server
  */
 
-import express, { type Request, type Response, type NextFunction }  from 'express';
+import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
 import path from 'path';
 import dotenv from 'dotenv';
@@ -12,6 +12,7 @@ import consultoresRoutes from './routes/consultores.ts';
 import productsRoutes from './routes/products.ts';
 import quotesRoutes from './routes/quotes.ts';
 import xbzRoutes from './routes/xbz.ts';
+import emailRoutes from './routes/email.ts';
 
 // for esm mode
 const __filename = fileURLToPath(import.meta.url);
@@ -35,6 +36,7 @@ app.use('/api/consultores', consultoresRoutes);
 app.use('/api/products', productsRoutes);
 app.use('/api/quotes', quotesRoutes);
 app.use('/api/xbz', xbzRoutes);
+app.use('/api/send-email', emailRoutes);
 
 /**
  * health
