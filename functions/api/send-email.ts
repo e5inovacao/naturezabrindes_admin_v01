@@ -1,18 +1,27 @@
+import nodemailer from 'nodemailer';
+
 export const onRequestPost = async (context) => {
     const { request, env } = context;
 
     try {
         const emailData = await request.json();
 
-        // Get API Key from environment variables (Cloudflare Pages)
-        // Note: You must set BREVO_API_KEY in Cloudflare Pages Dashboard -> Settings -> Environment variables
-        const BREVO_API_KEY = env.BREVO_API_KEY || env.VITE_BREVO_API_KEY;
+        // Validar credenciais SMTP
+        const smtpConfig = {
+            host: env.VITE_SMTP_HOST || 'smtp.zoho.com',
+            port: parseInt(env.VITE_SMTP_PORT || '465'),
+            secure: env.VITE_SMTP_SECURE === 'true', // true for 465, false for other ports
+            auth: {
+                user: env.VITE_SMTP_USER,
+                pass: env.VITE_SMTP_PASS,
+            },
+        };
 
-        if (!BREVO_API_KEY) {
-            console.error('BREVO_API_KEY not found in environment variables');
+        if (!smtpConfig.auth.user || !smtpConfig.auth.pass) {
+            console.error('SMTP Credentials not found in environment variables');
             return new Response(JSON.stringify({
                 success: false,
-                message: 'Configuração do servidor incompleta: Chave da API Brevo não encontrada no Cloudflare.'
+                message: 'Configuração do servidor incompleta: Credenciais SMTP não encontradas no Cloudflare. Configure VITE_SMTP_USER e VITE_SMTP_PASS.'
             }), {
                 status: 500,
                 headers: { 'Content-Type': 'application/json' }
@@ -29,54 +38,58 @@ export const onRequestPost = async (context) => {
             });
         }
 
-        const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
+        // Criar transporter
+        const transporter = nodemailer.createTransport(smtpConfig);
 
-        const response = await fetch(BREVO_API_URL, {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-                'api-key': BREVO_API_KEY,
-            },
-            body: JSON.stringify({
-                sender: emailData.sender || {
-                    name: 'Natureza Brindes',
-                    email: 'orcamentos@naturezabrindes.com.br'
-                },
-                to: emailData.to,
-                subject: emailData.subject,
-                htmlContent: emailData.htmlContent,
-                textContent: emailData.textContent || emailData.htmlContent.replace(/<[^>]*>/g, ''),
-                ...(emailData.attachment && { attachment: emailData.attachment }),
-                ...(emailData.inlineImages && { inlineImages: emailData.inlineImages }),
-            }),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            console.error('Brevo API Error:', errorData);
-            return new Response(JSON.stringify({
-                success: false,
-                message: `Erro na API do Brevo: ${errorData.message || 'Erro desconhecido'}`,
-                error: errorData
-            }), {
-                status: response.status,
-                headers: { 'Content-Type': 'application/json' }
+        // Preparar anexos se houver
+        const attachments = [];
+        if (emailData.attachment) {
+            emailData.attachment.forEach(att => {
+                attachments.push({
+                    filename: att.name,
+                    content: Buffer.from(att.content, 'base64')
+                });
+            });
+        }
+        if (emailData.inlineImages) {
+            emailData.inlineImages.forEach(img => {
+                attachments.push({
+                    filename: img.name,
+                    content: Buffer.from(img.content, 'base64'),
+                    cid: img.name
+                });
             });
         }
 
-        const result = await response.json();
+        // Formatar destinatários
+        const toAddress = Array.isArray(emailData.to) 
+            ? emailData.to.map(r => r.name ? `"${r.name}" <${r.email}>` : r.email).join(', ')
+            : emailData.to;
+
+        // Enviar e-mail
+        const info = await transporter.sendMail({
+            from: `"Natureza Brindes" <${smtpConfig.auth.user}>`,
+            to: toAddress,
+            subject: emailData.subject,
+            html: emailData.htmlContent,
+            text: emailData.textContent || emailData.htmlContent.replace(/<[^>]*>/g, ''),
+            attachments: attachments
+        });
+
+        console.log('Message sent via Cloudflare SMTP:', info.messageId);
+
         return new Response(JSON.stringify({
             success: true,
-            data: result
+            data: { messageId: info.messageId }
         }), {
             headers: { 'Content-Type': 'application/json' }
         });
+
     } catch (error) {
-        console.error('Error sending email via Cloudflare Function:', error);
+        console.error('Error sending email via Cloudflare SMTP:', error);
         return new Response(JSON.stringify({
             success: false,
-            message: 'Erro interno ao enviar e-mail',
+            message: 'Erro interno ao enviar e-mail via SMTP',
             error: error instanceof Error ? error.message : 'Unknown error'
         }), {
             status: 500,

@@ -23,12 +23,12 @@ interface BrevoEmailData {
 
 // Configuração do Transporter Zoho
 const transporter = nodemailer.createTransport({
-    host: "smtp.zoho.com",
-    port: 465,
-    secure: true, // true for 465
+    host: process.env.VITE_SMTP_HOST || "smtp.zoho.com",
+    port: parseInt(process.env.VITE_SMTP_PORT || "465"),
+    secure: process.env.VITE_SMTP_SECURE === "true", // true for 465
     auth: {
-        user: "vendas04@naturezabrindes.com.br",
-        pass: "@Sucesso10!"
+        user: process.env.VITE_SMTP_USER,
+        pass: process.env.VITE_SMTP_PASS
     }
 });
 
