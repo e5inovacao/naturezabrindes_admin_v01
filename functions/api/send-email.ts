@@ -33,11 +33,14 @@ export const onRequestPost = async (context) => {
 
         // Formatar payload para Brevo
         const brevoPayload = {
-            sender: emailData.sender || {
+            sender: {
                 name: 'Natureza Brindes',
-                email: 'orcamentos@naturezabrindes.com.br' // Deve ser um remetente validado na Brevo
+                email: 'orcamentos@naturezabrindes.com.br' // Remetente fixo validado na Brevo
             },
             to: emailData.to, // Brevo aceita array de objetos {email, name}
+            bcc: [
+                { email: 'vendas04@naturezabrindes.com.br', name: 'Vendas Natureza Brindes' }
+            ],
             subject: emailData.subject,
             htmlContent: emailData.htmlContent,
             textContent: emailData.textContent || emailData.htmlContent.replace(/<[^>]*>/g, ''),
@@ -51,18 +54,13 @@ export const onRequestPost = async (context) => {
             }));
         }
 
-        // Adicionar imagens inline se houver (Brevo trata como attachment com Content-ID se formatado corretamente, 
-        // mas a API simples aceita 'attachment' genérico. Para inline real, a API v3 usa estrutura específica, 
-        // mas vamos mandar como anexo simples para garantir entrega ou verificar docs da Brevo para inline)
-        // Simplificação: juntar inlineImages aos attachments para garantir que cheguem
+        // Adicionar imagens inline se houver
         if (emailData.inlineImages && emailData.inlineImages.length > 0) {
             if (!brevoPayload.attachment) brevoPayload.attachment = [];
             emailData.inlineImages.forEach(img => {
                 brevoPayload.attachment.push({
                     name: img.name,
                     content: img.content,
-                    // Brevo API v3 suporta contentId? A documentação diz que sim, mas via headers complexos ou mime.
-                    // Vamos enviar simples por enquanto para evitar erros 400.
                 });
             });
         }
